@@ -1,0 +1,709 @@
+
+
+===== PAGE 1 =====
+
+A Sensor-Integrated, Offline-First
+Architecture for Astronaut Self-Health
+Monitoring on Long-Duration Missions
+A technical research paper prepared for the NASA Space Apps Challenge 2026
+Abstract
+Background. On missions beyond low Earth orbit, astronauts will face one-way
+communication delays of about 3 to over 20 minutes and no rapid evacuation, so they
+must assess much of their own health. Five spaceflight hazards identified by NASA's
+Human Research Program (radiation, isolation and confinement, distance from Earth,
+altered gravity, and hostile closed environments) drive risks to the cardiovascular,
+skeletal, immune, metabolic and behavioral systems.
+Problem. Software alone cannot measure a pulse, a blood pressure or a temperature. A
+self-assessment tool therefore needs a defined path from physical sensors, through data-
+quality control, to an interpretable decision.
+Method. This paper specifies an end-to-end architecture with seven layers: sensing,
+acquisition, data quality, storage, decision, presentation and optional ground
+synchronization. It maps each hazard to measurable indicators and to the hardware that
+can measure them, defines a sensor-adapter interface that keeps the application device-
+agnostic, and describes a transparent assessment method that combines thresholds,
+personal baselines, persistence and cross-indicator patterns. Machine learning is
+confined to methods that suit very small astronaut datasets and is validated by leave-
+one-astronaut-out testing.
+Contribution. Four figures and a set of tables connect the problem, the sensing hardware,
+the software layers and the decision logic. All numerical ranges are illustrative Earth
+references and must be replaced by clinician-approved mission limits. The design is a
+specification and has not been tested with astronauts.
+Keywords: astronaut health, wearable sensing, Earth-independent operations, decision
+support, offline-first architecture, photoplethysmography, personal baselines
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 1 of 17
+
+===== PAGE 2 =====
+
+1. Introduction
+1.1 Motivation
+Crewed lunar missions are now flying and Mars missions are being planned. A Mars round
+trip will last years, so cumulative exposure to spaceflight hazards grows while help moves
+farther away. On the International Space Station (ISS), flight surgeons talk to the crew in
+near real time and the crew can return within hours. On a Mars mission, a question and its
+answer may take 40 minutes or more, and there is no quick rescue. Astronauts therefore
+become their own first line of medical care.
+1.2 Problem
+The Space Apps Challenge 2026 asks teams to build a visual tool that gathers health
+indicators and lets astronauts evaluate and act on their health status, without assuming
+that astronauts already know how to assess themselves. A practical tool must answer a
+question the challenge text leaves implicit: where do the numbers come from? Heart rate,
+pulse oxygen, blood pressure and temperature all require hardware.
+1.3 Research questions
+1.4 Contributions
+1. A hazard-to-risk-to-indicator-to-sensor model (Figure 1).
+ID Question Section
+RQ1 Which measurements can be performed in space,
+and with what hardware?
+3
+RQ2 Why is each exam needed? 2, 3
+RQ3 How do spaceflight hazards affect each indicator? 2
+RQ4 When does a result warrant attention from the
+crew or flight surgeons?
+6
+RQ5 What actions can prevent a critical condition? 7
+RQ6 How should sensor data flow into a decision so that
+it is reliable offline?
+4, 5
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 2 of 17
+
+===== PAGE 3 =====
+
+2. A seven-layer, sensor-agnostic architecture (Figure 2).
+3. A data-quality stage that gates raw signals before interpretation.
+4. A transparent assessment pipeline with explicit escalation rules (Figure 3).
+5. A validation plan suited to small samples, and an offline test procedure (Figure 4
+shows the timeline of a decline the system should detect).
+2. Background
+2.1 Earth-independent operations
+The ISS orbits about 400 km above Earth. Mars is tens of millions of kilometers away, and
+one-way radio delay ranges from about 3 to over 20 minutes depending on planetary
+positions. In this regime diagnosis and decision support that once depended on the
+ground must be available on board.
+2.2 The five hazards and their health effects
+NASA's Human Research Program organizes risk into five hazards and publishes a Human
+Research Roadmap of specific risks and knowledge gaps [1][2].
+Hazard Mechanism Representative effects
+Space radiation Galactic cosmic rays and solar
+particles damage cells and DNA
+Cancer risk, immune weakening,
+possible cardiovascular and
+nervous system effects
+Isolation and
+confinement
+Small crew, small space, long
+duration
+Stress, low mood, anxiety,
+conflict, poor sleep
+Distance from
+Earth
+Delayed communication, limited
+supplies
+Medical problems must be
+handled on board
+Altered gravity Microgravity in transit; about 1/6
+g on the Moon and 3/8 g on Mars
+Bone and muscle loss, fluid
+shifts, cardiovascular
+deconditioning, vision changes
+Hostile closed
+environment
+Artificial air, water, light, noise
+and microbes
+Infections, altered immunity,
+nutrition problems, disturbed
+sleep
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 3 of 17
+
+===== PAGE 4 =====
+
+Bone density loss in long-duration crews has been reported on the order of one percent
+or more per month at weight-bearing sites without countermeasures; exact rates should
+be taken from the primary literature.
+2.3 Related data sources
+The NASA Twins Study documented multi-system change over a year in space [3]. The
+Spaceflight Standard Measures study monitors cardiovascular, sleep, psychological, bone
+and biochemical domains, and its database was described in 2025 as covering 52
+crewmembers [4]. Artemis II Standard Measures and an HRP data methodology challenge
+show how small astronaut datasets have been analyzed [5]. These data are rich in
+variables but small in sample size, which favors transparent, personalized methods.
+2.4 From hazards to sensors
+Figure 1 connects each hazard to the health system it stresses, the indicators that reveal
+the stress, and the hardware that measures them. It is the conceptual basis of the
+architecture.
+Figure 1. Hazard, risk, indicator and sensor map.
+3. Health Indicators and Sensing Hardware
+3.1 Why software cannot measure vital signs
+A phone or laptop contains a processor and a display, not a transducer for blood pressure
+or body temperature. Each vital sign requires a physical sensor that converts a biological
+signal to an electrical one. The software layer receives digital readings, checks them,
+interprets them and presents them. The only partial exception is a camera, which can
+estimate pulse from brightness changes in a fingertip (Section 3.4).
+3.2 Indicators, sensors and principles
+Indicator Sensor Operating principle Typical
+interface
+Main caution
+Heart rate
+and rhythm
+Chest strap
+with
+electrodes
+Records the heart's
+electrical activity
+(ECG-based)
+Bluetooth
+Low Energy
+Skin contact;
+electrode
+wetness
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 4 of 17
+
+===== PAGE 5 =====
+
+Indicator Sensor Operating principle Typical
+interface
+Main caution
+Heart rate
+(convenient)
+Wrist band or
+ring
+Optical
+photoplethysmography
+(PPG): light reflected
+from skin varies with
+blood volume
+Bluetooth
+Low Energy
+Motion
+artifacts; skin
+tone and fit
+affect
+accuracy
+Blood
+oxygen
+(SpO2)
+Fingertip
+pulse oximeter
+Differential absorption
+of red and infrared light
+Bluetooth or
+USB
+Cold fingers
+and motion
+lower quality
+Blood
+pressure
+Automatic
+cuff
+Oscillometric: pressure
+oscillations in the cuff
+during deflation
+Bluetooth or
+USB
+Posture and
+arm position
+change
+readings;
+needs flight
+validation
+Body
+temperature
+Digital oral or
+ear
+thermometer
+Thermistor or infrared
+sensing
+Bluetooth,
+USB or
+manual
+Site and
+technique
+Blood
+glucose
+Glucose meter Electrochemical test
+strip
+USB or
+manual
+Fasting state
+and strip
+handling
+Sleep and
+activity
+Wrist
+accelerometer
+Movement pattern
+converted to sleep and
+activity estimates
+Bluetooth or
+file sync
+Estimates, not
+clinical sleep
+staging
+Body mass Oscillation-
+based mass
+device
+Mass inferred from
+oscillation of a spring
+system
+Manual or
+USB
+A bathroom
+scale does not
+work in
+microgravity
+Bone, heart
+and eye
+imaging
+Ultrasound
+with remote
+guidance
+Sound-wave imaging Image file
+import
+Needs training
+or remote
+guidance
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 5 of 17
+
+===== PAGE 6 =====
+
+3.3 Feasibility on board
+This paper does not select certified flight hardware. Real missions use qualified devices,
+so the software treats every sensor as a replaceable source.
+3.4 Camera-based pulse as an optional input
+When no sensor is present, a camera can estimate pulse: a fingertip covers the lens and
+light, and the app tracks the periodic brightness change as blood volume varies. This is
+the same optical principle as wrist PPG. Accuracy depends on lighting, pressure and
+motion, so the result should be labeled experimental and flagged with lower data quality
+than a dedicated sensor.
+Indicator Sensor Operating principle Typical
+interface
+Main caution
+Cabin air CO2 and
+temperature
+sensors
+Infrared gas sensing;
+thermistor
+Serial or
+station feed
+Environmental
+cause of
+headache and
+poor sleep
+Mood,
+symptoms,
+cognition
+No hardware Questionnaires and
+short tests
+Touchscreen Self-report
+bias
+Realistic on board Not realistic on board
+Thermometer, blood pressure cuff, pulse oximeter,
+wearable heart and activity monitor
+Full-size MRI or CT
+Ultrasound with remote guidance Large laboratory analyzers
+Small blood analyzers for basic tests Long-term hospital monitoring
+Oscillation-based body mass device Standard bathroom scale
+Surveys and cognitive tests In-person specialist consultation
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 6 of 17
+
+===== PAGE 7 =====
+
+4. System Architecture
+4.1 Layered design
+The architecture separates physical sensing from interpretation so that devices can
+change without rewriting the application. Figure 2 shows the seven layers and the data
+flow between them.
+Figure 2. Seven-layer architecture from sensors to decision, presentation and optional
+ground sync.
+4.2 The sensor-adapter interface
+Every source implements one small contract, so the rest of the system never depends on
+a specific device.
+Layer Responsibility Example technology
+1. Sensing Convert physiology and
+environment to signals
+Chest strap, pulse oximeter, BP
+cuff, thermometer, cabin sensors
+2. Acquisition Receive readings through a
+uniform interface
+Sensor adapters over Bluetooth
+Low Energy, USB, serial, file
+import, manual forms
+3. Data quality Validate, filter and label readings Range checks, artifact rejection,
+resting-state gating
+4. Storage Keep time-stamped records on
+the device
+Browser storage or a local
+database
+5. Decision Classify status, detect drift,
+combine indicators, escalate
+Pure functions with sourced
+thresholds and an optional
+exported model
+6. Presentation Show status and guidance Body map, charts, explanations,
+reminders
+7.
+Synchronization
+Queue reports for ground Optional service; works only when
+a link exists
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 7 of 17
+
+===== PAGE 8 =====
+
+Reading = { metric, value, unit, timestamp, source, quality }
+quality in { good, noisy, manual }
+SensorSource = { name, start(onReading), stop() }
+Three adapters cover most needs: a manual-entry adapter (forms), a simulated adapter
+(for demonstration and testing), and a Bluetooth Low Energy adapter. The Bluetooth
+Heart Rate Profile is a published standard, which allows many commercial heart-rate
+straps to be read in a browser that supports the Web Bluetooth interface (Chromium-
+based browsers over a secure connection).
+4.3 Record schema
+4.4 Deployment topology
+The crew device is complete on its own. A ground service is optional and receives
+compact reports. Because a reply cannot arrive in less than twice the one-way delay, the
+crew application never waits for ground input before presenting a result.
+Field Meaning
+day Mission day
+heart rate, systolic, diastolic Beats per minute; mmHg
+SpO2 Percent
+glucose mg/dL, fasting
+temperature Degrees C
+sleep Hours
+mood 1 to 10 self-rating
+exercise Minutes
+source and quality Which device and how reliable
+Environment One-way delay
+Low Earth orbit station Near real time
+Moon base About 1.3 seconds
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 8 of 17
+
+===== PAGE 9 =====
+
+5. Data Quality and Signal Handling
+Raw sensor output is not a health measurement. The data-quality layer prevents false
+alarms.
+Quality labels travel with each reading and are shown in the interface and in the report, so
+a clinician can judge how much to trust a number.
+6. Health Assessment Method
+6.1 Pipeline
+Figure 3 shows how a validated reading becomes a status and a recommendation.
+Environment One-way delay
+Deep-space transit or Mars About 3 to 22 minutes
+Step Purpose Example
+Range validation Reject physically impossible
+values
+Heart rate of 900 bpm is discarded
+Timestamping Order data and detect gaps Readings stamped on receipt and on
+device
+Context gating Compare like with like Use resting heart rate for baselines;
+exclude values during exercise
+Artifact detection Flag noisy signals Mark PPG readings taken during large
+motion as noisy
+Source weighting Trust good sources more An ECG chest strap outranks camera
+pulse
+Missing-data flags Avoid silent assumptions A skipped reading is recorded as
+missing, not zero
+Manual
+confirmation
+Catch transcription errors Ask the user to confirm a value far
+from their baseline
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 9 of 17
+
+===== PAGE 10 =====
+
+Figure 3. Assessment pipeline from validated reading to status, explanation and
+escalation.
+6.2 Components
+For indicator k at time t, the personal baseline score is
+z_{k,t} = \frac{x_{k,t} - \mu_{k}}{\sigma_{k}}
+where the mean and standard deviation come from the person's previous 14 records,
+computed only when at least eight records exist. An absolute score above 2 is labeled
+unusual for this person. An unusual value inside normal limits is informational and does
+not escalate on its own, which limits false alarms.
+6.3 Status levels
+Component Question it answers Method
+Threshold
+classification
+Is the value inside the normal
+range?
+Compare with normal, watch and
+act ranges
+Personal baseline Is it unusual for this person? Standardized score against the
+person's own recent values
+Persistence Has it been wrong for several
+days?
+Count consecutive days outside
+normal
+Combination Do several indicators together
+suggest a pattern?
+For example, raised heart rate plus
+poor sleep plus low mood raises a
+stress flag
+Escalation Should the crew contact the
+flight surgeon?
+Any act-level value, a problem
+lasting three or more days, or a
+combination flag
+Level Meaning Crew response
+Normal Inside the expected range Continue routine
+Watch Slightly out of range, or worsening over
+several days
+Take preventive action and
+monitor
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 10 of 17
+
+===== PAGE 11 =====
+
+6.4 Illustrative thresholds
+These Earth reference values are for demonstration only and must be replaced by
+approved mission limits.
+6.5 Why a decline is detected earlier with baselines
+Figure 4 shows a simulated crew member whose sleep and mood drift downward over
+eight days. Each value may still be near a fixed threshold, but the persistence and baseline
+rules flag the pattern earlier than a single threshold would.
+Figure 4. Synthetic example: drift against a personal baseline.
+Level Meaning Crew response
+Act Far outside range, a sudden change or a
+persistent problem
+Act now and contact the flight
+surgeon
+Indicator Normal Watch Act
+Heart rate (bpm) 60 to 100 50 to 59 or 101 to 110 Below 50 or above 110
+Systolic pressure
+(mmHg)
+90 to 129 85 to 89 or 130 to 139 Outside those ranges
+Fasting glucose (mg/dL) 70 to 99 60 to 69 or 100 to 125 Outside those ranges
+Temperature (degrees
+C)
+36.1 to
+37.2
+35.5 to 36.0 or 37.3 to
+37.9
+Below 35.5 or 38.0 and
+above
+Sleep (hours) 7 or more 5.5 to under 7 Under 5.5
+Mood (1 to 10) 6 or more 4 to 5 3 or less
+Exercise (minutes) 60 or
+more
+30 to 59 Under 30
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 11 of 17
+
+===== PAGE 12 =====
+
+7. Guidance and Interface
+7.1 Preventive actions (RQ5)
+Each indicator has three explanation layers: what it is, how to measure it step by step, and
+why it matters in space.
+7.2 Interface
+Body map. A clickable figure whose regions (brain, heart, immune system,
+metabolism, bones) glow by status. Selecting a region shows values, trend,
+explanation and actions. The heart animation follows the measured pulse.
+Redundant coding. Status is always color plus icon plus word.
+Charts. Line charts with a shaded normal band and a trend sentence.
+Crew use. Few taps, large targets, a calm style that reserves alarm colors, and a dark
+mode.
+Engagement. Reminders, streaks and badges that never penalize honest reporting of
+illness.
+Environment modes. Emphasis changes for transit, station, rover, Moon base or Mars
+base.
+Early signal Preventive actions
+Low mood and poor sleep Guided breathing, scheduled call with family,
+adjust cabin lighting, consistent sleep schedule,
+time with crew
+Little exercise Resistive exercise, calcium and vitamin D check,
+schedule bone imaging
+Rising blood pressure Rest, hydration, reduce salt, repeat measurement,
+report if persistent
+Low-grade fever Rest, fluids, isolate if needed, repeat temperature,
+report if it persists
+Low calorie or water intake Prompt to eat and drink, inform the crew medical
+officer
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 12 of 17
+
+===== PAGE 13 =====
+
+8. Machine Learning
+Astronaut datasets are small, so the plan favors simple and personalized methods.
+Validation rules: split by astronaut and use leave-one-astronaut-out testing; compare
+against the plain threshold rules; report uncertainty; check for leakage; document missing
+data; state sample size. Trained models are exported as small versioned files and
+evaluated in the browser so that they work offline. Rules remain the source of truth for
+escalation unless a model is shown to outperform them on held-out astronauts.
+9. Offline Operation
+A progressive web app can be installed and can work without a network after its first
+load, because a service worker caches the application files and the data is stored on the
+device. Limits to test for: the built files must be served by a local or secure server rather
+than opened directly from disk; the first visit needs a network; clearing site data removes
+stored records; and some mobile browsers may delete stored website data after long
+inactivity. A periodic export to a file protects against loss.
+Offline test: load once with a network, disable the network, reload, log a check-in, reload
+again and confirm persistence, then repeat on every demonstration device.
+Task Method Output
+Unusual for this
+person
+Personal baseline with
+standardized scores
+Flag with explanation
+Gradual decline Change-point detection or moving
+averages
+Trend warning
+Combined risk Regularized logistic regression or
+shallow trees
+Score with contributions per
+feature
+Repeated
+measures
+Mixed-effects model Population effect with person-
+level deviation
+Short forecast Exponential smoothing Three to five day outlook
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 13 of 17
+
+===== PAGE 14 =====
+
+10. Safety, Privacy and Ethics
+11. Evaluation Plan
+No astronaut can test the prototype, so evaluation uses simulation and proxies.
+Issue Concern Response
+Medical safety A tool may be mistaken for a
+physician
+State decision support, cite sources,
+recommend contacting the flight
+surgeon when unsure
+Device validity Consumer sensors may be
+inaccurate in space
+Use flight-qualified devices in real
+missions; carry quality labels
+Individual
+variation
+Normal values differ and shift in
+flight
+Prefer personal baselines
+Alert fatigue Too many warnings are ignored Few, prioritized alerts
+Self-report bias Crew may under-report
+problems
+Make honest reporting safe; favor
+objective sensors
+Privacy Crew medical data is sensitive Keep data on the device by default;
+define sharing rules
+Regulation Medical device rules may apply
+to real use
+Treat the prototype as a
+demonstration, not a device
+Question Method Success indicator
+Do the rules behave
+correctly?
+Unit tests of boundaries and
+escalation
+All tests pass
+Is a decline detected early
+without false alarms?
+Synthetic crew with known
+onset of decline and a stable
+control
+Flag within a few days of
+onset; none on the control
+Is bad sensor data
+handled?
+Inject impossible values and
+noisy segments
+Values rejected or labeled; no
+false escalation
+Does it work offline? Procedure in Section 9 All steps pass on each device
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 14 of 17
+
+===== PAGE 15 =====
+
+Synthetic results show behavior of the design, not clinical validity.
+12. Limitations
+The architecture is a specification. It has not been tested with astronauts or analog-
+mission crews, and the companion software was not installed, built or run during
+preparation.
+Thresholds are illustrative Earth references and are not medical advice.
+Sensor accuracy in microgravity and under mission conditions is not established here;
+flight-qualified equipment must be validated.
+The challenge resources were not available when this paper was written, so the data-
+driven parts depend on what they contain.
+Figures such as bone loss rates and communication delays are approximate and
+should be verified in the primary sources.
+13. Conclusion and Future Work
+Because software cannot measure a pulse or a blood pressure, a credible astronaut self-
+assessment tool must be designed from the sensor outward. The seven-layer architecture
+here treats sensors as replaceable sources, gates raw signals through a data-quality
+stage, and passes validated readings to a transparent decision pipeline whose output is a
+status, an explanation and a clear escalation rule. The design works offline and is honest
+about its limits.
+Future work includes selecting and validating flight-qualified sensors, replacing
+illustrative thresholds with clinician-approved limits, training and validating personalized
+models on the challenge data, testing with analog-mission crews, and building the ground-
+Question Method Success indicator
+Can new users understand
+it?
+Short usability test Tasks completed without
+help
+Is it accessible? Automated audit and
+keyboard test
+No critical failures
+Does a model help? Leave-one-astronaut-out
+comparison with rules
+Improvement with stated
+uncertainty
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 15 of 17
+
+===== PAGE 16 =====
+
+side synchronization and surgeon dashboard.
+Appendix A. Glossary
+References
+Verify exact figures in the original sources before relying on them.
+1. NASA Human Research Program: the five hazards of human spaceflight.
+2. NASA Human Research Roadmap: spaceflight health risks, evidence and knowledge
+gaps.
+3. Garrett-Bakelman, F.E., et al. (2019). The NASA Twins Study: a multidimensional
+analysis of a year-long human spaceflight. Science, 364(6436), eaau8650.
+4. Spaceflight Standard Measures is a multidisciplinary study that systematically
+monitors risks to astronaut health and performance. npj Microgravity (2025); author
+correction (2026).
+Term Meaning
+PPG Photoplethysmography: optical measurement of
+blood volume changes
+ECG Electrocardiography: recording of the heart's
+electrical activity
+SpO2 Blood oxygen saturation
+BLE Bluetooth Low Energy
+Oscillometric Blood pressure method based on pressure
+oscillations in a cuff
+Baseline A person's own normal values
+Earth-independent operations Missions without real-time help from Earth
+Flight surgeon Ground physician who supports astronaut health
+Artifact A false signal caused by motion or interference
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 16 of 17
+
+===== PAGE 17 =====
+
+5. NASA Artemis II Standard Measures and the HRP data methodology challenge
+(hrpdatachallenge.org).
+6. NASA-STD-3001: crew health and performance standards.
+7. Space Apps Challenge 2026: astronaut health-monitoring challenge description and
+Resources tab (spaceappschallenge.org).
+8. Bluetooth Special Interest Group: Heart Rate Profile and Heart Rate Service
+specifications.
+Reference ranges are common Earth-based values given for illustration. They are not
+medical advice and must be replaced with mission-specific, sourced thresholds in any real
+implementation.
+A Sensor-Integrated, Oﬄine-First Architecture for Astronaut Self-Health Monitoring on Long-Duration Missions
+Page 17 of 17

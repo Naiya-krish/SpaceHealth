@@ -1,0 +1,78 @@
+{
+  "version": "1.0.0",
+  "note": "Every threshold, explanation and action points at one of these sources. Bibliographic details must be verified in the primary source; see docs/references.md.",
+  "sources": {
+    "src-illustrative-earth": {
+      "id": "src-illustrative-earth",
+      "title": "Common adult Earth reference ranges (illustrative)",
+      "publisher": "Compiled for this project from the background papers in docs/paper/",
+      "url": "",
+      "reviewStatus": "illustrative, needs clinician approval",
+      "note": "Population reference values used for demonstration only. Spaceflight shifts several normal values, so personal baselines are preferred."
+    },
+    "src-project-scale": {
+      "id": "src-project-scale",
+      "title": "Project-defined scale (not a clinical instrument)",
+      "publisher": "This project",
+      "url": "",
+      "reviewStatus": "illustrative, needs clinician approval",
+      "note": "Mood, exercise, intake, vision, cognitive and social-contact scales are defined by this project for demonstration. They are not validated clinical instruments."
+    },
+    "src-nasa-hrp": {
+      "id": "src-nasa-hrp",
+      "title": "NASA Human Research Program: the five hazards of human spaceflight",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/hrp/",
+      "reviewStatus": "reference",
+      "note": "Used for the hazard list and the hazard-to-risk mapping."
+    },
+    "src-nasa-hrr": {
+      "id": "src-nasa-hrr",
+      "title": "NASA Human Research Roadmap",
+      "publisher": "NASA",
+      "url": "https://humanresearchroadmap.nasa.gov/",
+      "reviewStatus": "reference",
+      "note": "Specific spaceflight health risks, evidence and knowledge gaps."
+    },
+    "src-nasa-std-3001": {
+      "id": "src-nasa-std-3001",
+      "title": "NASA-STD-3001: NASA Space Flight Human-System Standard",
+      "publisher": "NASA",
+      "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-3001",
+      "reviewStatus": "reference",
+      "note": "Crew health and performance and habitability requirements."
+    },
+    "src-twins-study": {
+      "id": "src-twins-study",
+      "title": "The NASA Twins Study: a multidimensional analysis of a year-long human spaceflight",
+      "publisher": "Garrett-Bakelman et al., Science 364(6436), eaau8650, 2019",
+      "url": "https://doi.org/10.1126/science.aau8650",
+      "reviewStatus": "reference",
+      "note": "Multi-system change over a year in space."
+    },
+    "src-standard-measures": {
+      "id": "src-standard-measures",
+      "title": "Spaceflight Standard Measures: a multidisciplinary study monitoring risks to astronaut health and performance",
+      "publisher": "Hardy et al., npj Microgravity, 2025 (author correction 2026)",
+      "url": "",
+      "reviewStatus": "reference",
+      "note": "Domains monitored and the small sample size argument."
+    },
+    "src-artemis-ii": {
+      "id": "src-artemis-ii",
+      "title": "NASA Artemis II Spaceflight Standard Measures and the HRP data methodology challenge",
+      "publisher": "NASA HRP",
+      "url": "https://hrpdatachallenge.org/",
+      "reviewStatus": "reference",
+      "note": "Challenge data format, size and access terms to be inspected on release."
+    },
+    "src-bluetooth-hrp": {
+      "id": "src-bluetooth-hrp",
+      "title": "Bluetooth SIG Heart Rate Profile and Heart Rate Service",
+      "publisher": "Bluetooth Special Interest Group",
+      "url": "https://www.bluetooth.com/specifications/specs/heart-rate-profile-1-0/",
+      "reviewStatus": "reference",
+      "note": "Standard used by the optional Web Bluetooth heart-rate adapter."
+    }
+  }
+}

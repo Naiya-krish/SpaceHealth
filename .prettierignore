@@ -1,0 +1,14 @@
+dist
+coverage
+node_modules
+package-lock.json
+*.min.js
+public/icons
+
+# Source briefs and background papers are read-only inputs, not our formatting
+target.
+PROMPT.md
+UI_PROMPT.md
+Agents.md
+docs/paper/
+docs/papers/

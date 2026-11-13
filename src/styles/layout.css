@@ -1,0 +1,554 @@
+/*
+ * Layout: slim mission bar, 72px icon rail, footer strip, and the one-screen
+ * dashboard grid (1440x900 fits without scrolling).
+ */
+
+/* ------------------------------------------------------------- mission bar */
+
+.mission-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4);
+  min-height: var(--bar-h);
+  border-bottom: 1px solid var(--card-border);
+  background: linear-gradient(180deg, rgba(7, 13, 26, 0.96), rgba(7, 13, 26, 0.72));
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  /* Never let a long environment name squash the layout. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mission-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.mission-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+.mission-bar__logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  border: 1px solid var(--card-border);
+  color: var(--primary);
+}
+
+.mission-bar__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.mission-bar__sep {
+  width: 1px;
+  height: 22px;
+  background: var(--card-border);
+  flex: none;
+}
+
+.mission-bar__spacer {
+  flex: 1;
+  min-width: var(--sp-2);
+}
+
+.bar-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: none;
+}
+
+.bar-item .label {
+  font-size: 10px;
+}
+
+.bar-item strong {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bar-select {
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card-raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  /* Wide enough for "Deep-space transit" without truncating. */
+  max-width: 190px;
+}
+
+/* Bar controls never wrap to two lines. */
+.mission-bar .btn {
+  white-space: nowrap;
+  flex: none;
+}
+
+/* ----------------------------------------------------------------- rail */
+
+.nav-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  width: var(--rail-w);
+  padding: var(--sp-3) 0;
+  border-right: 1px solid var(--card-border);
+  background: rgba(5, 10, 20, 0.6);
+  z-index: 45;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.nav-rail__item {
+  position: relative;
+  width: 56px;
+  min-height: var(--touch);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 4px 2px;
+  transition:
+    color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.nav-rail__item:hover {
+  color: var(--text);
+  background: var(--primary-soft);
+}
+
+.nav-rail__item[aria-current='page'] {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: var(--card-border);
+}
+
+.nav-rail__item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
+/* ----------------------------------------------------------------- footer */
+
+.footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 6px var(--pad-card);
+  min-height: var(--footer-h);
+  border-top: 1px solid var(--card-border);
+  background: rgba(5, 10, 20, 0.7);
+  position: relative;
+  z-index: 48;
+}
+
+.footer__text {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  min-width: 0;
+}
+
+.footer__info {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  flex: none;
+}
+
+.footer__info:hover {
+  color: var(--text);
+  border-color: var(--primary);
+}
+
+.disclaimer-dialog {
+  position: absolute;
+  right: var(--pad-card);
+  bottom: calc(100% + var(--sp-2));
+  width: min(520px, calc(100vw - 2 * var(--gap)));
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--pad-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--card-border);
+  background: var(--card-solid);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  z-index: 80;
+}
+
+.disclaimer-dialog h2 {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-2);
+}
+
+.disclaimer-dialog p {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  margin: 0 0 var(--sp-2);
+}
+
+/* ------------------------------------------------------- dashboard grid */
+
+/* Row 1: greeting + headline.  Row 2: KPIs + donut.  Row 3: scanner + right. */
+.dash {
+  display: grid;
+  /*
+   * One screen, no scrolling. The head and KPI rows size to their content and
+   * the third row absorbs whatever height is left, so the grid can never be
+   * taller than the main area. `minmax(0, 1fr)` on every row is what stops
+   * content from forcing the grid to grow.
+   */
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 0.78fr);
+  /*
+   * The scanner and the right column share the last row. The right column's
+   * trend card is compact and its guidance/actions scroll inside their own
+   * bodies, so a single 1fr row serves both.
+   */
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'head head'
+    'kpis donut'
+    'scanner right';
+  gap: var(--gap);
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.dash__head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+  width: 100%;
+  /* Tight: the head is a single line of greeting plus the headline. */
+  max-height: 76px;
+}
+
+.dash__head-text {
+  /* Shrinkable but never narrower than its text needs. */
+  flex: 0 1 auto;
+  min-width: max-content;
+}
+
+.dash__head .stat-headline {
+  flex: 1 1 auto;
+  min-width: 280px;
+}
+
+.dash__kpis {
+  grid-area: kpis;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  height: max-content;
+  align-self: start;
+}
+
+/* The secondary chip row is a single compact line. */
+.dash__kpis .vital-chips {
+  min-height: 34px;
+}
+
+.dash__donut {
+  grid-area: donut;
+  min-width: 0;
+  display: flex;
+  height: max-content;
+  align-self: start;
+  max-height: 129px;
+}
+
+.dash__donut>.donut-card {
+  flex: 1;
+}
+
+.dash__scanner {
+  grid-area: scanner;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  /* Containing block: the scanner card sizes to this, never past it. */
+  position: relative;
+  overflow: hidden;
+}
+
+.dash__scanner > .card {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dash__right {
+  grid-area: right;
+  display: grid;
+  /*
+   * The trend chart is capped at a compact fixed height. Guidance and today's
+   * actions take everything else and scroll inside their own bodies.
+   */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sp-3);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A compact, fixed-height trend block; the scrollable cards take the rest. */
+.dash__right > .card:not(.card--fill) {
+  /* Header + a readable chart + one summary line. */
+  height: 150px;
+  max-height: 150px;
+  flex: none;
+  padding: 10px var(--sp-4);
+}
+
+/* Inside the trend card the SVG must keep its own height, not be squashed. */
+.dash__right > .card:not(.card--fill) > *:not(.card__head) {
+  overflow: visible;
+  min-height: auto;
+}
+
+/* Each right-hand block is clipped to its row; nothing spills or scrolls. */
+.dash__right > * {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The trend card is compact; its chart sits directly under the header. */
+.dash__right > .card:not(.card--fill) {
+  flex: none;
+  padding: 12px var(--sp-4);
+}
+
+.dash__right > .card > *:not(.card__head) {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * Guidance above, today's actions below. Guidance gets the larger share; both
+ * bodies scroll internally so neither is ever cut off.
+ */
+.dash__right-lower {
+  display: grid;
+  /* Guidance keeps the larger share, but actions always get a usable strip. */
+  grid-template-rows: minmax(0, 1fr) minmax(64px, 0.62fr);
+  gap: var(--sp-2);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Guidance is the primary card here: give its body every spare pixel. */
+.dash__right-lower > *:first-child .card__head {
+  margin-bottom: 1px;
+}
+
+/* A card header must not consume a scroll body of only a few dozen pixels. */
+.dash__right-lower .card__head {
+  margin-bottom: 4px;
+  min-height: 16px;
+}
+
+.dash__right-lower > * {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The card body is the scroll container; the list inside it is not. */
+.dash__right .guidance-list,
+.dash__right .actions-list {
+  max-height: none;
+  overflow: visible;
+}
+
+/*
+ * Full layout from 1200px up. The column ratio above already gives the KPI
+ * row enough width for four cards, so this block only pins the KPI grid.
+ */
+@media (min-width: 1200px) {
+  .kpi-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 768-1199: one column, scanner across the top. */
+@media (max-width: 1199px) {
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(360px, 1fr) auto;
+    grid-template-areas:
+      'head'
+      'kpis'
+      'scanner'
+      'right'
+      'donut';
+  }
+
+  .dash__donut {
+    grid-area: donut;
+  }
+
+  .main[data-scroll='off'] {
+    overflow: auto;
+  }
+}
+
+/* <768: single column, headline first, then scanner, then a swipe KPI row. */
+@media (max-width: 767px) {
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'head'
+      'kpis'
+      'scanner'
+      'donut'
+      'right';
+  }
+
+  .dash__head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .main[data-scroll='off'] {
+    overflow: visible;
+  }
+}
+
+/* ---------------------------------------------------------- other views */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.view__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--gap);
+}
+
+.view__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-headline);
+  font-weight: 600;
+  margin: 0;
+}
+
+.view__sub {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  margin: 4px 0 0;
+}
+
+/* Loading fallback for lazy views. */
+.view-loading {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 767px) {
+  .nav-rail {
+    position: sticky;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    border-right: none;
+    border-top: 1px solid var(--card-border);
+    padding: 4px;
+    overflow-x: auto;
+  }
+
+  .nav-rail__item {
+    width: auto;
+    min-width: 56px;
+  }
+
+  .nav-rail__item[aria-current='page']::before {
+    display: none;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+
+  .footer__text {
+    flex: 1 1 100%;
+  }
+
+  .bar-item--delay,
+  .bar-item--reply,
+  .mission-bar__name {
+    display: none;
+  }
+}

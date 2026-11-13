@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0",
+  "reviewStatus": "illustrative, needs clinician approval",
+  "note": "Plain-language content for a crew member with no medical training. Three layers per indicator: what it is, how to measure it, why it matters in space. Wording is decision support, never diagnosis.",
+  "indicators": {
+    "hr": {
+      "what": "Heart rate is how many times your heart beats in one minute. It rises with activity, stress, fever and dehydration, and it can fall with rest and fitness.",
+      "howToMeasure": [
+        "Sit still for 5 minutes before measuring.",
+        "Put on the chest strap or wrist band and wait until the reading is steady.",
+        "If you are using the manual entry, count for 30 seconds and double it, or read the device display.",
+        "Record the value while you are at rest, not during or right after exercise."
+      ],
+      "whyInSpace": "In microgravity, blood shifts toward the head and the heart does less work, so it deconditions. A resting heart rate that drifts up over several days can be an early sign of stress, poor sleep, dehydration or illness.",
+      "hazards": ["altered-gravity", "isolation-confinement", "hostile-environment"]
+    },
+    "sys": {
+      "what": "Systolic blood pressure is the pressure in your arteries when your heart squeezes. It is the top number of a blood pressure reading.",
+      "howToMeasure": [
+        "Sit or float in a stable position with your arm at heart level.",
+        "Wrap the cuff on your upper arm, one finger-width above the elbow.",
+        "Rest for 5 minutes, then start the cuff and stay still while it inflates.",
+        "Record both numbers, for example 135/88."
+      ],
+      "whyInSpace": "Fluid shifts and cardiovascular deconditioning change blood pressure in space. A persistent rise is worth reporting; a single high reading after activity is usually not.",
+      "hazards": ["altered-gravity", "space-radiation"]
+    },
+    "dia": {
+      "what": "Diastolic blood pressure is the pressure in your arteries between heartbeats. It is the bottom number of a blood pressure reading.",
+      "howToMeasure": [
+        "Measure it at the same time as the systolic reading, with the same cuff.",
+        "Stay still and quiet while the cuff deflates.",
+        "Record the bottom number exactly as the device shows it."
+      ],
+      "whyInSpace": "The diastolic number helps interpret a blood pressure change. It is optional here because the systolic number is the primary signal.",
+      "hazards": ["altered-gravity"]
+    },
+    "glu": {
+      "what": "Fasting glucose is the amount of sugar in your blood after you have not eaten for about 8 hours. Your body uses sugar for energy.",
+      "howToMeasure": [
+        "Measure before breakfast, at least 8 hours after your last meal.",
+        "Wash and dry your hands.",
+        "Use a fresh test strip and a drop of blood from the side of a fingertip.",
+        "Record the number the meter shows."
+      ],
+      "whyInSpace": "Stress, disrupted sleep and changes in diet can affect how the body handles sugar. A value far outside the usual range is worth repeating and reporting.",
+      "hazards": ["hostile-environment", "isolation-confinement"]
+    },
+    "temp": {
+      "what": "Body temperature is how warm your body is inside. A rise can be an early sign of infection; a fall can follow long exposure to cold or fatigue.",
+      "howToMeasure": [
+        "Use the oral or ear thermometer and follow its instructions.",
+        "Do not measure right after drinking something hot or cold; wait 15 minutes.",
+        "Hold still until the thermometer signals it is done.",
+        "Record the value in degrees Celsius."
+      ],
+      "whyInSpace": "The closed environment concentrates microbes, and immune changes in space can make infections more likely. A fever that persists is one of the clearest early signals to report.",
+      "hazards": ["hostile-environment", "space-radiation"]
+    },
+    "sleep": {
+      "what": "Sleep is the number of hours you actually slept, not the hours you spent in bed.",
+      "howToMeasure": [
+        "Note the time you went to bed and the time you woke up.",
+        "Subtract any time you were awake in the middle of the night.",
+        "Enter the total hours, for example 4.5.",
+        "If you use a wearable, check its estimate against how you feel."
+      ],
+      "whyInSpace": "Light cycles are unusual on orbit, noise is constant, and workload is high. Sleep loss raises heart rate and blood pressure and worsens mood, so it is tracked every day.",
+      "hazards": ["isolation-confinement", "hostile-environment"]
+    },
+    "mood": {
+      "what": "Mood is your own rating of how you feel today, from 1 (very low) to 10 (very good). It is not a test and there is no wrong answer.",
+      "howToMeasure": [
+        "Think about the last 24 hours, not just this moment.",
+        "Pick the number that best matches how you feel overall.",
+        "Answer honestly. Reporting a low mood is safe here and never counts against you.",
+        "Add a short note if something specific is affecting you."
+      ],
+      "whyInSpace": "Isolation and confinement can slowly lower mood, and crew members often under-report problems to protect the mission. An honest daily rating is the earliest warning available.",
+      "hazards": ["isolation-confinement", "distance-from-earth"]
+    },
+    "ex": {
+      "what": "Exercise is the number of minutes of physical activity you did today, including resistive exercise.",
+      "howToMeasure": [
+        "Count the minutes of planned exercise, not casual movement.",
+        "Include resistive exercise, treadmill or cycle sessions.",
+        "Enter the total for the day.",
+        "Note the type of exercise if it was unusual."
+      ],
+      "whyInSpace": "Without gravity loading, bone and muscle are lost quickly. Exercise is the main countermeasure, so the daily minutes are a direct protection signal.",
+      "hazards": ["altered-gravity"]
+    },
+    "spo2": {
+      "what": "Blood oxygen saturation (SpO2) is the percentage of your red blood cells that are carrying oxygen.",
+      "howToMeasure": [
+        "Warm your hands if they are cold.",
+        "Place the pulse oximeter on a fingertip and keep the hand still.",
+        "Wait until the reading is steady, usually 10 to 30 seconds.",
+        "Record the percentage and the pulse it shows."
+      ],
+      "whyInSpace": "Cabin air quality and fluid shifts can affect oxygen levels. A drop is an early sign of a breathing or air-quality problem.",
+      "hazards": ["hostile-environment", "altered-gravity"]
+    },
+    "rr": {
+      "what": "Respiratory rate is how many breaths you take in one minute.",
+      "howToMeasure": [
+        "Sit quietly and breathe normally.",
+        "Count each breath in and out for 30 seconds, then double it.",
+        "Do not try to control your breathing while counting.",
+        "Record the number of breaths per minute."
+      ],
+      "whyInSpace": "A rising breathing rate can be an early sign of infection or a cardiopulmonary problem, often before other signs appear.",
+      "hazards": ["hostile-environment"]
+    },
+    "co2": {
+      "what": "Cabin CO2 is the concentration of carbon dioxide in the air around you, in parts per million.",
+      "howToMeasure": [
+        "Read the cabin sensor display at the same time each day.",
+        "Record the value shown, not an estimate.",
+        "Note if the value changed after a hatch or ventilation change."
+      ],
+      "whyInSpace": "A closed environment can let CO2 build up, which causes headaches, fatigue and poor sleep. It is an environmental cause of symptoms, not a personal failing.",
+      "hazards": ["hostile-environment"]
+    },
+    "water": {
+      "what": "Water intake is how many litres of fluid you drank today.",
+      "howToMeasure": [
+        "Count water, tea and other drinks, not just plain water.",
+        "Add up the containers you finished.",
+        "Enter the total in litres."
+      ],
+      "whyInSpace": "Dehydration raises heart rate and kidney stone risk, and it worsens the effects of bone calcium loss. Low intake is easy to miss when you are busy.",
+      "hazards": ["altered-gravity", "hostile-environment"]
+    },
+    "kcal": {
+      "what": "Calorie intake is the energy you took in from food today, in kilocalories.",
+      "howToMeasure": [
+        "Use the meal log or the packaged food labels.",
+        "Add up the meals and snacks you actually ate.",
+        "Enter the total for the day."
+      ],
+      "whyInSpace": "Appetite often drops in space, and food loses nutrients over long storage. Low intake worsens bone, muscle and immune health.",
+      "hazards": ["hostile-environment", "altered-gravity"]
+    },
+    "vision": {
+      "what": "The vision self-test is a short check of how clearly you can read a standard chart or grid.",
+      "howToMeasure": [
+        "Use the same chart, distance and lighting each time.",
+        "Cover one eye, read the smallest line you can, then repeat with the other eye.",
+        "Enter the score shown by the test.",
+        "Report any new blurring or flashes."
+      ],
+      "whyInSpace": "Fluid shifts can change the shape of the eye (SANS). Regular checks catch a change early, when it is easiest to act on.",
+      "hazards": ["altered-gravity"]
+    },
+    "cog": {
+      "what": "The cognitive test is a short reaction and memory check that takes about two minutes.",
+      "howToMeasure": [
+        "Do the test at the same time of day each time.",
+        "Use the same device and avoid interruptions.",
+        "Enter the score the test shows.",
+        "Note if you were unusually tired."
+      ],
+      "whyInSpace": "Fatigue, stress and poor sleep can slow thinking before you notice it yourself. A falling score is a prompt to rest and report.",
+      "hazards": ["isolation-confinement", "hostile-environment"]
+    },
+    "social": {
+      "what": "Social contact is the number of minutes you spent talking with family, friends or crew today.",
+      "howToMeasure": [
+        "Count video calls, voice calls and meaningful time with crew.",
+        "Do not count passing conversation in a corridor.",
+        "Enter the total minutes."
+      ],
+      "whyInSpace": "Isolation is one of the five hazards. Regular contact with people you care about is a proven way to protect mood and sleep.",
+      "hazards": ["isolation-confinement", "distance-from-earth"]
+    }
+  }
+}

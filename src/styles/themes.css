@@ -1,0 +1,31 @@
+/*
+ * Theme-specific overrides. The tokens in tokens.css do the work; this file
+ * holds only the few places where a theme needs a different treatment.
+ */
+
+/* Light theme: the scanlines and glow are too strong on a bright surface. */
+:root[data-theme='light'] .app::after {
+  opacity: 0.25;
+}
+
+:root[data-theme='light'] .mission-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(238, 244, 249, 0.86));
+}
+
+:root[data-theme='light'] .nav-rail {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme='light'] .report-text,
+:root[data-theme='light'] .field input[type='number'],
+:root[data-theme='light'] .setting select,
+:root[data-theme='light'] .setting input[type='text'],
+:root[data-theme='light'] .switch {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme='light'] .guidance-item {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* Dark theme is the default; nothing to override. */

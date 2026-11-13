@@ -1,0 +1,145 @@
+/*
+ * Motion. Every animation here is disabled under prefers-reduced-motion and by
+ * the in-app toggle (data-motion="reduced" on <html>).
+ *
+ * Rule: at most two continuously moving elements visible at once.
+ */
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.12);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.06);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ecg-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scan-sweep {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--scan-distance, 420px));
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* One pulse only, for an Act-level escalation banner. */
+@keyframes pulse-once {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 61, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(255, 77, 61, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 61, 0);
+  }
+}
+
+.ecg__line--scrolling {
+  animation: ecg-scroll 4s linear infinite;
+}
+
+.animate-rise {
+  animation: rise-in var(--dur-med) var(--ease) both;
+}
+
+.animate-fade {
+  animation: fade-in var(--dur-med) var(--ease) both;
+}
+
+.pulse-once {
+  animation: pulse-once 1.1s var(--ease) 1;
+}
+
+/* Reduced motion: system preference or the in-app toggle. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .radar__sweep,
+  .ecg__line--scrolling,
+  .heart-icon,
+  .met__colon {
+    animation: none !important;
+  }
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+:root[data-motion='reduced'] .radar__sweep,
+:root[data-motion='reduced'] .ecg__line--scrolling,
+:root[data-motion='reduced'] .heart-icon,
+:root[data-motion='reduced'] .met__colon {
+  animation: none !important;
+}

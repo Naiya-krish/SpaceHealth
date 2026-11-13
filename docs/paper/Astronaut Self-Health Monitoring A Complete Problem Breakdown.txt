@@ -1,0 +1,628 @@
+
+
+===== PAGE 1 =====
+
+Astronaut Self-Health Monitoring: A
+Complete Problem Breakdown
+A research paper on the NASA hackathon challenge: building a visual health-monitoring
+tool for long-duration space missions
+Abstract
+Future crewed missions to the Moon and Mars will take astronauts farther from Earth, for
+longer, than any mission in history. Unlike today's International Space Station (ISS) crews,
+who can speak to ground doctors in real time and return home within hours, deep-space
+crews will face communication delays of several minutes or more and will have no quick
+evacuation option. They will be exposed to five major hazards identified by NASA's Human
+Research Program: space radiation, isolation and confinement, distance from Earth,
+altered gravity, and hostile closed environments. These hazards can cause immune
+changes, bone and muscle loss, cardiovascular problems, poor nutrition, and behavioral
+health conditions.
+This paper breaks down the challenge of designing a software tool that lets astronauts
+collect health indicators, understand their health status, and act on it with limited help
+from Earth. It explains the problem, the science behind it, the indicators that can be
+measured, the design requirements, the optional features, a fully worked usage example,
+the likely judging criteria, and a proposed solution architecture. The aim is to give a team
+everything needed to understand the challenge and begin designing a strong solution.
+Keywords: spaceflight health, astronaut autonomy, health indicators, NASA Human
+Research Program, user interface design, deep-space medicine
+1. Introduction
+1.1 The one-line version
+Build a visual app that helps astronauts check their own health during long space
+missions, and tells them what to do about it.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 1 of 19
+
+===== PAGE 2 =====
+
+1.2 Why this matters now
+Space agencies are investing heavily in more ambitious missions. NASA's Artemis program
+has achieved a crewed lunar flyby, and NASA and other agencies plan to send humans to
+Mars in the future. A Mars round trip is expected to take years, not weeks. Each extra
+month in space adds exposure to hazards that damage the body. At the same time, the
+crew is farther from medical help. The result is a simple but serious fact: astronauts will
+have to be their own first line of medical care.
+1.3 An everyday analogy
+Imagine living alone on a remote island with no hospital, and a phone line so slow that
+every message takes twenty minutes to arrive. You would want an app that watches your
+health, explains what your numbers mean in plain language, and tells you what to do when
+something looks wrong. That is exactly what this challenge asks teams to build, for
+astronauts.
+2. The Problem Statement in Plain Words
+The challenge says, in essence:
+1. Long missions expose astronauts to a harsh environment that can harm their bodies
+and minds.
+2. On those missions, astronauts carry much of the responsibility for noticing changes in
+their own health.
+3. Your job is to build health-monitoring software that gathers health indicators and lets
+astronauts evaluate their health and act on it.
+4. The tool should be visual, easy to understand, and should provide guidance on
+treatments and health improvements.
+5. The tool should not assume astronauts already know how to assess their health. It
+should explain measurements, indicators, and risks simply.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 2 of 19
+
+===== PAGE 3 =====
+
+2.1 The three core jobs of the software
+3. Background: Why Spaceflight Is Different
+3.1 The ISS versus deep space
+The ISS orbits roughly 400 km above Earth. Ground doctors (flight surgeons) can talk to
+the crew in near real time, supplies can be sent up, and in a serious emergency the crew
+can return to Earth within hours. This safety net shapes how astronaut health is managed
+today.
+On a Mars mission the picture changes completely:
+Mars is tens of millions of kilometers away, even at its closest.
+One-way radio delay ranges from about 3 minutes to over 20 minutes depending on
+planetary positions. A question and its answer can take 40 minutes or more.
+There is no quick rescue and no fast resupply.
+Medical supplies, equipment, and crew expertise are limited to what was packed.
+This is called Earth-independent operations. In this setting, a diagnosis that once relied
+on a ground doctor must be supported by on-board tools and software.
+3.2 The Human Research Program
+NASA's Human Research Program (HRP) studies the risks of human spaceflight and
+organizes them into five hazards. The Human Research Roadmap lists specific risks,
+evidence, and open knowledge gaps. These are the scientific backbone a team should
+Job What it means Example
+Collect Gather health data from the astronaut
+by typing, clicking, sliders, or camera
+images
+The astronaut enters a heart rate of 98
+and a mood score of 3 out of 10
+Show Present status clearly using charts,
+colors, and a body diagram
+The heart glows yellow and the brain
+glows red
+Guide Explain what the data means and what
+to do next
+"Low mood and poor sleep. Try a
+breathing session, call family, and
+adjust cabin lighting."
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 3 of 19
+
+===== PAGE 4 =====
+
+draw on.
+4. The Five Hazards of Human Spaceflight
+Understanding the hazards is important because the app's guidance should connect each
+health change to its likely cause.
+4.1 Space radiation
+Beyond Earth's protective magnetic field, astronauts are exposed to galactic cosmic rays
+and solar particle events. These high-energy particles can pass through spacecraft walls
+and through the body, damaging cells and DNA.
+Possible effects: higher long-term cancer risk, weakened immune function, possible
+effects on the heart, blood vessels, and central nervous system.
+What an app can do: log radiation dose where available, track related symptoms and
+immune indicators, and warn during solar storm events.
+4.2 Isolation and confinement
+A small crew lives in a small space with the same people for months or years, far from
+family and ordinary life.
+Possible effects: stress, loneliness, low mood, anxiety, irritability, conflict, and sleep
+problems.
+What an app can do: track mood and sleep, notice downward trends early, and
+suggest coping actions.
+4.3 Distance from Earth
+Help, supplies, and communication are all far away. This hazard is different because it
+changes how the other hazards are managed.
+Possible effects: delayed medical advice, no evacuation, and the need to treat
+problems on board.
+What an app can do: provide clear self-assessment support, decision aids, and a well-
+prepared summary to send to the flight surgeon.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 4 of 19
+
+===== PAGE 5 =====
+
+4.4 Altered gravity
+On the way to Mars the crew is in microgravity. On the Moon gravity is about one sixth of
+Earth's, and on Mars about three eighths.
+Possible effects: bone density loss, muscle weakening, fluid shifting toward the head,
+changes in the heart and blood vessels, vision changes, balance problems.
+What an app can do: track exercise, body measurements, and symptoms such as
+vision change or dizziness.
+4.5 Hostile and closed environments
+A spacecraft or habitat has artificially controlled air, water, temperature, noise, lighting,
+and microbes. There is no way to open a window.
+Possible effects: infections, altered immune function, poor sleep from noise and light
+cycles, carbon dioxide buildup symptoms, nutrition problems.
+What an app can do: log environment readings, nutrition, and symptoms, and flag
+combinations that suggest a problem.
+4.6 Summary table
+Hazard What it means Example health effect
+Space radiation Energetic particles pass
+through the body
+Cancer risk, immune
+weakening
+Isolation and
+confinement
+Small crew, small space, long
+duration
+Stress, depression, poor sleep
+Distance from Earth Delayed help, limited supplies Must self-manage medical
+issues
+Altered gravity Microgravity or reduced gravity Bone and muscle loss, fluid
+shifts
+Hostile closed
+environment
+Artificial air, water, light,
+microbes
+Infections, nutrition problems,
+poor sleep
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 5 of 19
+
+===== PAGE 6 =====
+
+5. Health Problems Named in the Challenge
+5.1 Immune system changes
+Spaceflight stress, radiation, disrupted sleep, and a closed environment can alter immune
+function. Astronauts have shown reactivation of dormant viruses and increased allergy-
+like reactions in some studies. Indicators: body temperature, symptom reports, wound
+healing, rashes.
+5.2 Bone loss
+On Earth, gravity loads the skeleton and keeps bones strong. In microgravity this load
+disappears. Studies of long-duration crews have found bone density losses on the order
+of one percent or more per month in weight-bearing areas such as the hip and spine,
+comparable to or faster than osteoporosis on Earth, unless countered by exercise and
+nutrition. Indicators: resistive exercise minutes, calcium and vitamin D intake, body
+weight, back or joint pain.
+5.3 Cardiovascular events
+Without gravity pulling blood toward the feet, fluids shift upward. The heart does less
+work, and the cardiovascular system deconditions. On return to gravity, many astronauts
+experience dizziness when standing. Over long missions, radiation may add vascular risk.
+Indicators: heart rate, blood pressure, rhythm irregularities, exercise tolerance.
+5.4 Inadequate nutrition
+Food is limited, stored for long periods, and can lose nutrients. Appetite often drops in
+space. Poor intake worsens bone, muscle, and immune health. Indicators: body weight,
+calorie and water intake, blood sugar, fatigue.
+5.5 Behavioral health conditions
+Isolation, workload, and disturbed sleep can lead to depression, anxiety, irritability, and
+cognitive slowing. Indicators: daily mood rating, sleep hours, social contact, performance
+on short cognitive checks.
+5.6 Other effects worth mentioning
+Spaceflight-associated neuro-ocular syndrome (SANS): fluid shifts can change the
+shape of the eye and affect vision. Vision checks and eye symptoms are relevant.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 6 of 19
+
+===== PAGE 7 =====
+
+Muscle loss: strength declines without regular resistive exercise.
+Kidney stone risk: calcium released from bones plus dehydration raises risk.
+Space motion sickness and balance issues early in a mission or after gravity changes.
+6. Health Indicators
+A health indicator is a number or signal that reflects how well the body or mind is doing.
+The challenge lists blood pressure, heart rate, blood sugar, body temperature, daily sleep
+hours, and mood, and explicitly allows any other indicator, including images.
+6.1 Core indicators
+Important note: these ranges are common Earth references used for illustration. A real
+tool should use mission-appropriate baselines, ideally personalized, because astronauts
+differ and spaceflight shifts some normal values. Teams should state clearly which
+sources their thresholds come from.
+Indicator Approximate Earth reference
+range (adult, resting)
+Why it matters in space
+Heart rate 60 to 100 beats per minute The heart adapts to microgravity;
+stress, exercise, and illness change
+it
+Blood pressure About 120/80 mmHg Fluid shifts alter it; persistent high
+values indicate cardiovascular risk
+Blood sugar
+(fasting)
+70 to 99 mg/dL Stress, diet, and sleep loss can
+affect metabolism
+Body
+temperature
+About 36.1 to 37.2 °C Fever suggests infection; heat
+buildup is a risk in closed spaces
+Sleep duration 7 to 8 hours per night Light cycles are disturbed, for
+example about 16 sunrises per day
+on the ISS
+Mood Self-rated, for example 1 to 10 Early warning for isolation-related
+and mental health problems
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 7 of 19
+
+===== PAGE 8 =====
+
+6.2 Additional useful indicators
+6.3 Which measurements can actually be done in space?
+A good solution should respect what is realistic on board.
+Indicator Why it is useful
+Blood oxygen saturation (SpO2) Detects breathing or air-quality problems
+Respiratory rate Early sign of infection or cardiopulmonary stress
+Body weight and mass Reflects nutrition and muscle loss (measured with
+a special mass device in microgravity)
+Exercise minutes and type Direct protection against bone, muscle, and heart
+decline
+Water and calorie intake Nutrition and dehydration tracking
+Radiation dose Tracks cumulative exposure
+Cabin CO2 and temperature Environmental cause of headaches, fatigue, poor
+sleep
+Vision self-test Screens for fluid-shift eye changes
+Ultrasound images Bone, heart, and eye assessment (the ISS has an
+ultrasound system)
+Short cognitive test result Detects fatigue or stress affecting performance
+Social contact log Proxy for isolation
+Realistic in space Not realistic on board
+Thermometer, blood pressure cuff, pulse
+oximeter, wearable heart and activity
+monitor
+Full-size MRI or CT scanner
+Ultrasound with remote guidance Large lab analyzers and complex surgical
+imaging
+Small blood analyzers for basic tests Long-term hospital monitoring
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 8 of 19
+
+===== PAGE 9 =====
+
+This matters because a tool that depends on equipment the crew cannot carry will not be
+credible. Notice also that some Earth methods must be adapted, such as measuring
+weight.
+7. Objectives and Requirements
+7.1 Primary objective
+Create a visual tool that helps astronauts assess their own health and provides guidance
+on treatments and health improvements.
+7.2 Functional requirements
+1. Data input: accept indicators through keyboard, mouse, sliders, buttons, or camera
+images.
+2. Status evaluation: compare each value against thresholds and classify it clearly.
+3. Visualization: show current status and change over time.
+4. Guidance: explain what each reading means, why it matters in space, and what action
+to take.
+5. Escalation: identify when the crew should contact the flight surgeon.
+6. Education: teach how to take each measurement correctly.
+7.3 Non-functional requirements
+Clarity: understandable at a glance, even under stress or fatigue.
+Offline operation: must work without Earth connectivity, since links are delayed or
+interrupted.
+Low effort: quick daily check-in, ideally a few minutes.
+Trustworthiness: guidance based on cited sources, with honest statements of
+uncertainty.
+Realistic in space Not realistic on board
+Weighing via a mass measurement device Standard bathroom scale (does not work in
+microgravity)
+Self-reported surveys and cognitive tests Specialist consultations in person
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 9 of 19
+
+===== PAGE 10 =====
+
+Privacy: medical data handled sensibly, with clear rules on who sees what.
+8. The Guiding Questions, Answered
+The problem statement lists questions "worth considering." Here is a direct treatment of
+each.
+8.1 Which measurements can be performed in space?
+Those that use compact, low-power, microgravity-compatible devices: temperature, blood
+pressure, heart rate, SpO2, ultrasound, basic blood tests, mass measurement, and self-
+report questionnaires. See Section 6.3.
+8.2 Why is an exam needed?
+Each exam answers a specific question. Blood pressure shows whether fluid shifts and
+heart deconditioning are stressing the cardiovascular system. Temperature shows
+possible infection. Sleep and mood show behavioral health. Without regular
+measurements, slow changes such as bone loss or mood decline go unnoticed until they
+are serious.
+8.3 How do spaceflight hazards affect each indicator?
+Hazard Indicators affected Reason
+Radiation Immune markers, symptoms, long-term
+cancer risk
+Cell and DNA damage
+Isolation Mood, sleep, social contact Psychological stress
+Altered gravity Blood pressure, heart rate, bone and
+muscle, vision
+No gravity loading, fluid
+shift
+Closed
+environment
+Temperature, sleep, infection signs,
+nutrition
+Artificial air, light,
+microbes, food
+Distance All indicators, because self-
+management is required
+No quick outside help
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 10 of 19
+
+===== PAGE 11 =====
+
+8.4 When does a result warrant attention?
+A useful approach is a three-level system based on both size and persistence of a
+deviation:
+Green (normal): inside the expected range. Continue routine.
+Yellow (watch): slightly out of range, or a worsening trend over several days. Take
+preventive action and monitor closely.
+Red (act): far outside the range, a sudden change, or a persistent problem. Take
+immediate action and contact the flight surgeon.
+Example: a fever above 38 °C that lasts two days should trigger crew attention and a
+notification to the flight surgeon. A single slightly elevated heart rate after exercise
+should not.
+8.5 What actions can prevent a critical condition?
+9. User Interface and Experience Design
+The challenge stresses that interface design is important for presenting metrics and
+diagnoses clearly.
+Early signal Preventive actions
+Low mood and poor sleep Guided breathing, scheduled call with family,
+adjust cabin lighting, consistent sleep schedule,
+social time with crew
+Falling bone-protection score (little
+exercise)
+Resistive exercise, calcium and vitamin D
+check, schedule bone imaging
+Rising blood pressure Rest, hydration, reduce salt, repeat
+measurement, cardio exercise, report if
+persistent
+Low-grade fever Rest, fluids, isolate if needed, repeat
+temperature, report if it persists
+Low calorie or water intake Prompt to eat and drink, flag nutrition to the
+crew medical officer
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 11 of 19
+
+===== PAGE 12 =====
+
+9.1 Interactive human body map
+A human figure where each region is clickable. Clicking the heart shows its function,
+current status, and tips. Clicking the bones shows bone loss risk and exercise progress.
+Clicking the brain shows sleep and mood.
+A glowing or color-shifting organ signals its status at a glance.
+An animated beating heart can reflect the real heart rate.
+A detail panel shows the plain-language explanation, the latest values, the trend, and
+recommended actions.
+9.2 Color coding
+Green, yellow, and red give quick status. To be accessible, never rely on color alone. Add
+icons or text labels such as "Normal," "Watch," and "Act," so color-blind users and users in
+poor lighting can still read the status.
+9.3 Dynamic charts
+Line charts show change over time, for example heart rate across 30 days. Shaded bands
+mark normal ranges. Trend arrows show whether a value is improving or worsening. This
+matters because many spaceflight problems appear as slow drifts rather than sudden
+events.
+9.4 Plain-language explanations
+Every indicator should have three short layers:
+1. What it is: "Blood sugar is the amount of sugar your body is using for energy."
+2. How to measure it: step-by-step, with images or short animations.
+3. Why it matters in space: link to the hazards.
+9.5 Design principles for crew use
+Minimal taps and quick entry; astronauts are busy and tired.
+Large, clear touch targets that work with gloves or while floating.
+A calm visual style; alarm colors only when warranted, to avoid alert fatigue.
+Dark mode for sleep periods and dim cabins.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 12 of 19
+
+===== PAGE 13 =====
+
+10. Optional Features and Their Value
+10.1 Different environments
+The tool can adapt to where the crew is.
+10.2 Reminders and prompts
+Scheduled nudges as part of mission routine, for example: "It has been three days since
+your last blood pressure reading. Please measure now." Smart prompts can also react to
+data, such as asking for a temperature check when symptoms are reported.
+10.3 Gamification
+Gamification should support health, not distract from it.
+Streaks for daily check-ins.
+Badges such as "Iron Heart" for seven days of exercise or "Mind Keeper" for
+completing a wellbeing routine.
+A mission progress bar and an optional crew challenge.
+Caution: avoid unhealthy competition or pressure to hide symptoms to keep a streak.
+Streaks should never penalize honest reporting of illness.
+Environment Gravity Main risks to emphasize
+Spacecraft in
+transit
+Microgravity Radiation, fluid shifts, bone and muscle loss,
+confinement
+Space station Microgravity Fluid shifts, exercise routine, long-stay
+isolation
+Rover Partial (Moon or
+Mars)
+Short trips, dust, radiation exposure, suit
+fatigue
+Moon base About 1/6 of Earth Dust irritation, partial-gravity bone loading,
+radiation
+Mars base About 3/8 of Earth Dust, long isolation, communication delay,
+reduced gravity effects
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 13 of 19
+
+===== PAGE 14 =====
+
+10.4 Dynamic charts and color coding
+Covered in Section 9. These are listed as optional but are effectively expected in a strong
+solution.
+11. A Complete Worked Example
+Astronaut Sara is on a six-month Mars-transit mission. It is day 94.
+1. Reminder. The app says: "Time for your daily check-in."
+2. Data entry. Sara enters: heart rate 98 bpm, blood pressure 135/88 mmHg, sleep 4.5
+hours, mood 3 out of 10.
+3. Evaluation. The app compares each value to her personal baseline and mission
+thresholds. Heart rate is slightly high, blood pressure is elevated, sleep is very low,
+and mood is low.
+4. Body map. The figure updates: the heart glows yellow and the brain glows red.
+5. Explanation. Sara taps the brain. The panel reads: "Poor sleep and low mood
+detected. Isolation and confinement can cause this. Sleep loss also raises heart rate
+and blood pressure."
+6. Recommended actions. The app suggests a ten-minute guided breathing session, a
+video call with family, and adjusting cabin lighting to a warmer, dimmer setting before
+sleep.
+7. Trend. A chart shows her mood falling over five days. The app notes the pattern and
+suggests: "Consider contacting the flight surgeon." It prepares a short summary she
+can send, including the five-day data.
+8. Reward. Sara completes the breathing session and call, and earns the "Mind Keeper"
+badge.
+9. Follow-up. Next morning the app prompts a repeat of sleep and mood, to see whether
+the actions helped.
+What this example shows: the app joins collection, status, explanation, action, escalation,
+and motivation into one short loop that takes only minutes.
+12. Proposed Solution Architecture
+This is one possible design that satisfies the challenge. Teams can simplify or extend it.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 14 of 19
+
+===== PAGE 15 =====
+
+12.1 Main modules
+12.2 Basic decision logic
+A transparent rules-based approach is recommended for a hackathon, because it is
+explainable and easy to verify. For each indicator:
+1. Read the new value.
+2. Compare it to the safe range and to the astronaut's own baseline.
+3. Check the trend over the last several days.
+4. Combine related indicators. For example, high heart rate plus poor sleep plus low
+mood raises a stress flag.
+5. Output a status, an explanation, and one to three actions.
+6. If any red condition, or a yellow condition that persists, suggest contacting the flight
+surgeon.
+12.3 Why combine indicators?
+Single numbers can mislead. Heart rate after exercise is high but healthy. The same rate at
+rest, with poor sleep and low mood, is a warning. A cross-indicator view is more realistic
+and more impressive than a set of separate gauges.
+Module Purpose
+Input module Forms, sliders, buttons, optional camera or file
+upload
+Rules engine Compares values with thresholds, detects trends,
+assigns green, yellow, or red
+Knowledge base Explanations, measurement guides, hazard links,
+recommended actions, with sources
+Visualization module Interactive body map, charts, status cards
+Reminder scheduler Time-based and data-based prompts
+Engagement module Streaks, badges, progress bar
+Report generator Summary for the flight surgeon
+Local storage Keeps data on board and works offline
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 15 of 19
+
+===== PAGE 16 =====
+
+12.4 Possible technology
+A web app (HTML, CSS, JavaScript, and a charting library) is the easiest route for a
+prototype. An SVG body map handles the clickable figure. Local browser storage is
+enough for a demonstration. More advanced teams may add a trained model for trend
+prediction, but should keep rules-based explanations as the fallback.
+13. How Submissions Will Likely Be Judged
+The criteria are not stated in the problem text, but the objectives point toward these:
+14. Challenges, Risks, and Limitations
+14.1 Medical safety
+The tool provides decision support, not a replacement for a physician. Thresholds should
+be sourced and clearly labeled. A prototype should state that it is a demonstration and
+not a validated medical device.
+Criterion What judges look for
+Scientific accuracy Correct links between hazards, indicators, and
+effects, with sensible thresholds
+Usefulness Would an astronaut genuinely benefit?
+Interface quality Clear, attractive, and easy to use
+Creativity Body map, gamification, unusual inputs such as
+camera images
+Data interpretation Sensible alerts, trends, and combined reasoning
+Guidance quality Actionable, simple, and relevant advice
+Feasibility Uses measurements that could really be taken on
+board
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 16 of 19
+
+===== PAGE 17 =====
+
+14.2 Individual variation
+Normal values differ by person and change with spaceflight. Personal baselines collected
+before launch are more reliable than population averages.
+14.3 Alert fatigue
+Too many warnings train users to ignore them. Alerts should be few, meaningful, and
+prioritized.
+14.4 Self-reporting bias
+Mood and sleep are self-reported, and astronauts may under-report problems out of
+concern for mission status. The design should make honest reporting feel safe, and should
+favor objective data from wearables where possible.
+14.5 Data privacy
+Crew medical data is sensitive. The tool should define who can view what and how data is
+shared with ground teams.
+14.6 Connectivity
+The system must work fully offline and sync with Earth when a link is available.
+15. Suggested Plan for a Team
+1. Research (day 1): read the NASA HRP hazards and the Human Research Roadmap;
+choose three to six indicators.
+2. Define thresholds (day 1): document green, yellow, and red ranges with sources.
+3. Design (day 1 to 2): sketch the body map, check-in flow, and detail panels.
+4. Build core (day 2): input form, rules engine, status display, charts.
+5. Add guidance (day 2 to 3): explanations, measurement guides, recommended
+actions.
+6. Add extras (day 3): reminders, badges, environment modes.
+7. Test and polish: run example scenarios like Sara's, check color accessibility, and
+prepare a short demo.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 17 of 19
+
+===== PAGE 18 =====
+
+16. Conclusion
+The challenge asks for more than a dashboard. It asks for a tool that helps people with
+limited medical training make good health decisions in one of the most extreme
+environments humans have ever entered. Success depends on three things working
+together: accurate science about how spaceflight affects the body, clear design that
+makes status and next steps obvious at a glance, and practical guidance that fits what an
+astronaut can really measure and do on board.
+A team that understands the five hazards, picks indicators that matter, combines them
+intelligently, and presents the result through an interactive and calming interface will be
+well placed to deliver a solution that is scientifically sound, useful, and memorable.
+Glossary
+Term Meaning
+Microgravity Near-weightlessness experienced in orbit and
+deep space
+Flight surgeon Doctor on the ground who supports astronaut
+health
+Earth-independent operations Missions where real-time help from Earth is not
+possible
+Fluid shift Upward movement of body fluids in microgravity
+SANS Spaceflight-associated neuro-ocular syndrome, an
+eye and vision change linked to fluid shifts
+Baseline A person's own normal values, measured before
+the mission
+Alert fatigue Ignoring warnings because there are too many
+SpO2 Blood oxygen saturation
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 18 of 19
+
+===== PAGE 19 =====
+
+References and Suggested Reading
+The following are real organizations and bodies of work to consult directly. Teams should
+verify exact figures and thresholds in the original sources before using them.
+1. NASA Human Research Program (HRP): overview of the five hazards of human
+spaceflight.
+2. NASA Human Research Roadmap: specific spaceflight health risks, evidence, and
+knowledge gaps.
+3. NASA Twins Study (Garrett-Bakelman et al., Science, 2019): multi-system changes in
+an astronaut during a year in space compared with his twin on Earth.
+4. NASA-STD-3001: NASA standards for crew health, performance, and habitability.
+5. European Space Agency (ESA), Japan Aerospace Exploration Agency (JAXA), and
+Canadian Space Agency (CSA) human physiology and life sciences research pages.
+6. NASA research on bone loss in long-duration spaceflight and countermeasures,
+including resistive exercise.
+7. NASA research on spaceflight-associated neuro-ocular syndrome.
+8. The hackathon's Resources tab for challenge-specific data and links.
+Note: Reference ranges in this paper are common Earth-based values given for illustration.
+They are not medical advice and should be replaced with mission-specific, sourced
+thresholds in any real implementation.
+Astronaut Self-Health Monitoring: A Complete Problem Breakdown
+Page 19 of 19

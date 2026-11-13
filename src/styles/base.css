@@ -1,0 +1,288 @@
+/*
+ * Base layer: reset, typography, app background, shell layout.
+ * Colours come only from tokens.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  /* Layout sizes scale with the text-size setting, so long labels never clip. */
+  font-size: calc(16px * var(--fs-scale, 1));
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: var(--bg-0);
+}
+
+/* Paragraphs and body copy are sans, never monospace. */
+p,
+li,
+dd,
+dt,
+label,
+input,
+select,
+textarea,
+button {
+  font-family: var(--font-ui);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* Numbers: display face, tabular so they do not jitter. */
+.num,
+.kpi__value,
+.donut__center-number,
+.stat-headline__value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.02em;
+}
+
+/* Monospace is reserved for the clock and tiny machine tags. */
+.clock,
+.mono-tag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tiny uppercase label. */
+.label {
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visible focus ring in --primary, on every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--primary-soft);
+}
+
+/* ------------------------------------------------------------------ app bg */
+
+.app {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: var(--bar-h) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bar bar'
+    'rail main'
+    'rail footer';
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(1100px 620px at 34% 42%,
+      rgba(56, 214, 255, 0.1),
+      transparent 62%),
+    radial-gradient(900px 520px at 88% 8%, rgba(139, 92, 246, 0.1), transparent 60%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0) 70%);
+}
+
+/* Faint vignette, decoration only. Never over text at a readable opacity. */
+.app::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45));
+}
+
+/* Optional scanlines, opacity <= 0.03, removable in Settings. */
+.app[data-scanlines='on']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 69;
+  opacity: 0.03;
+  background: repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 3px);
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  /* Locked to the grid row: the dashboard must never make the page scroll. */
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/*
+ * The dashboard fits the viewport at every breakpoint and never scrolls.
+ * Secondary views (Trends, Guide, Settings) are documents and may scroll.
+ */
+.main[data-scroll='off'] {
+  overflow: hidden;
+}
+
+.main[data-scroll='on'] {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ------------------------------------------------------------------ atoms */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.empty {
+  color: var(--text-dim);
+  font-size: var(--fs-base);
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+.btn {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 var(--sp-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  background: var(--card-raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  border-color: transparent;
+  color: #04121c;
+  box-shadow: var(--glow-primary);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(135deg, #5fe0ff, #4f92ff);
+  border-color: transparent;
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.btn--icon {
+  padding: 0;
+  width: var(--touch);
+}
+
+/* ------------------------------------------------------------------ responsive */
+
+@media (max-width: 767px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--bar-h) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'bar'
+      'main'
+      'rail';
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .main,
+  .main[data-scroll='off'] {
+    overflow: visible;
+    padding: var(--sp-3);
+    padding-bottom: calc(var(--rail-w) + var(--sp-4));
+  }
+}

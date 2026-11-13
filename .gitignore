@@ -1,0 +1,80 @@
+# Dependencies
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Data: raw challenge data is read-only and must never be committed
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Private project prompts - do not upload
+**/agent.md
+**/prompt.md
+**/UI_prompt.md
+
+# Dependencies and generated files
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+
+# Private project prompts
+**/agent.md
+**/prompt.md
+**/UI_prompt.md
+
+# Generated and sensitive files
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+
+# Private AI prompts and agent instructions
+**/agent.md
+**/Agents.md
+**/prompt.md
+**/UI_prompt.md

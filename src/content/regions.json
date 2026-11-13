@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "note": "Body regions shown on the body map. Each region groups indicators and links to the hazards that most affect it. A single status value per region drives the map fill, the chart points and the banner.",
+  "regions": {
+    "brain": {
+      "id": "brain",
+      "label": "Brain",
+      "function": "Sleep, mood, thinking and vision",
+      "indicators": ["sleep", "mood", "cog", "social", "vision"],
+      "hazards": ["isolation-confinement", "hostile-environment", "distance-from-earth"],
+      "source": "src-illustrative-earth"
+    },
+    "heart": {
+      "id": "heart",
+      "label": "Heart",
+      "function": "Heart rate and blood pressure",
+      "indicators": ["hr", "sys", "dia", "spo2", "rr"],
+      "hazards": ["altered-gravity", "space-radiation"],
+      "source": "src-illustrative-earth"
+    },
+    "immune": {
+      "id": "immune",
+      "label": "Immune",
+      "function": "Temperature and signs of infection",
+      "indicators": ["temp"],
+      "hazards": ["space-radiation", "hostile-environment"],
+      "source": "src-illustrative-earth"
+    },
+    "metabolism": {
+      "id": "metabolism",
+      "label": "Metabolism",
+      "function": "Blood sugar, food and water intake",
+      "indicators": ["glu", "kcal", "water"],
+      "hazards": ["hostile-environment", "isolation-confinement"],
+      "source": "src-illustrative-earth"
+    },
+    "bones": {
+      "id": "bones",
+      "label": "Bones and muscles",
+      "function": "Exercise and bone loading",
+      "indicators": ["ex"],
+      "hazards": ["altered-gravity"],
+      "source": "src-illustrative-earth"
+    }
+  },
+  "order": ["brain", "heart", "immune", "metabolism", "bones"],
+  "environmental": ["co2"],
+  "environmentalNote": "Cabin CO2 is an environmental input, not a body region. It is shown as context and can explain symptoms, but it never colors the body map."
+}

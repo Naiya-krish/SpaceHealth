@@ -1,0 +1,780 @@
+
+
+===== PAGE 1 =====
+
+Full-Stack Architecture for an Offline-First
+Astronaut Health Monitoring System
+A technical research paper for the NASA Space Apps Challenge 2026: frontend, backend,
+data, machine learning, offline operation and deployment
+Abstract
+Long-duration missions to the Moon and Mars will place crews far from Earth, with
+communication delays of minutes and no rapid evacuation. Astronauts will therefore carry
+much of the responsibility for noticing changes in their own health. This paper specifies a
+complete technology stack for a software tool that collects health indicators, evaluates
+them against personal and population references, explains the result in plain language,
+and recommends actions. The design is offline-first: the crew-side application is a React,
+TypeScript and Vite progressive web app whose decision logic is a set of pure, testable
+functions with sourced thresholds. An optional ground-side service built with FastAPI and
+SQLite receives summaries, displays trends to a flight surgeon, and models
+communication delay. Machine learning is limited to methods suited to small astronaut
+datasets (personal baselines, regularized models, mixed-effects models, change-point
+detection), validated by leave-one-astronaut-out testing and exported as small JSON
+artifacts that run in the browser. The paper gives the requirements, architecture,
+component choices, interfaces, data model, security and ethics considerations, test plan,
+deployment procedure, risks, and the technologies deliberately rejected. A companion
+implementation exists but has not yet been built or run, so all claims about it are design
+claims rather than measured results.
+Keywords: full-stack architecture, offline-first, progressive web app, astronaut health,
+decision support, small-sample machine learning, FastAPI, React
+1. Introduction
+1.1 Context
+NASA's Human Research Program organizes spaceflight health risk into five hazards:
+space radiation, isolation and confinement, distance from Earth, altered gravity, and
+hostile closed environments. These hazards contribute to immune changes, bone loss,
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 1 of 23
+
+===== PAGE 2 =====
+
+cardiovascular problems, inadequate nutrition and behavioral health conditions. The
+Space Apps Challenge 2026 asks teams to build a visual health-monitoring tool that
+gathers health indicators and lets astronauts evaluate and act on their health status. The
+event runs on November 14 and 15, 2026, and challenge resources are scheduled to be
+released on November 13.
+1.2 Problem
+On the International Space Station, ground doctors can talk to the crew in near real time.
+On a Mars mission, one-way radio delay ranges from about 3 to over 20 minutes, supplies
+cannot be sent quickly, and the crew cannot return within hours. The software must
+therefore work without a network, be understandable to people who are not physicians,
+and avoid giving confident advice it cannot justify.
+1.3 Contributions
+1. A requirements set derived from the problem statement and the physics of the
+mission setting.
+2. A layered architecture separating interface, decision logic, storage, optional backend
+and model training.
+3. A component-by-component technology selection with the reasoning and the
+alternatives rejected.
+4. A validation approach appropriate for very small astronaut datasets.
+5. An offline test and deployment procedure, with an honest account of where offline
+operation fails.
+1.4 Organization
+Section 2 states requirements. Section 3 gives the architecture. Sections 4 to 9 describe
+each layer. Sections 10 to 12 address security, testing and deployment. Sections 13 to 16
+cover planning, evaluation, risks and rejected technologies. Section 17 concludes.
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 2 of 23
+
+===== PAGE 3 =====
+
+2. Requirements and Design Constraints
+2.1 Functional requirements
+2.2 Non-functional requirements
+ID Requirement
+F1 Accept health indicators by keyboard, mouse or
+touch, with range validation
+F2 Classify each indicator as normal, watch or act,
+using sourced thresholds
+F3 Compare readings with the individual's own
+baseline and flag unusual values
+F4 Detect persistent problems and combined
+patterns across indicators
+F5 Show status through an interactive body map and
+trend charts
+F6 Explain what each indicator means, how to
+measure it and why it matters in space
+F7 Recommend actions and state when to contact the
+flight surgeon
+F8 Generate a concise report for ground medical staff
+F9 Prompt routine measurements and support
+engagement features such as streaks and badges
+F10 Adapt emphasis to the environment: transit,
+station, rover, Moon base, Mars base
+ID Requirement Measure
+N1 Operates with no network after first
+installation
+Full check-in flow succeeds with network
+disabled
+N2 Decisions are explainable Every alert shows its reason and source
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 3 of 23
+
+===== PAGE 4 =====
+
+2.3 Constraints
+3. System Architecture
+3.1 Overview
+The system has two sides. The crew side is complete on its own and runs in the browser.
+The ground side is optional and receives summaries when a link exists. A separate
+training environment produces model artifacts.
+ID Requirement Measure
+N3 Fast daily use A check-in completes in about two
+minutes
+N4 Accessible Status not conveyed by color alone;
+keyboard operable; adequate contrast
+N5 Safe framing Presented as decision support, not
+diagnosis
+N6 Resilient storage Failure of browser storage never crashes
+the application
+N7 Maintainable in 48 hours Small, familiar tools; logic separated from
+interface
+Constraint Consequence
+Delayed or absent communication No required cloud dependency
+Few astronauts in available datasets Simple models and honest validation
+Hackathon time limit No infrastructure that does not appear on screen
+Medical risk Conservative escalation and visible limitations
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 4 of 23
+
+===== PAGE 5 =====
+
+CREW DEVICE (works offline)                    GROUND SIDE (optional)
++------------------------------------+         +---------------------------+
+| React UI (body map, charts, forms) |         | FastAPI service           |
+|        |                           |  queue  |  POST /reports            |
+| Decision engine (pure functions)   | ------> |  GET  /crew/{id}/trend    |
+|  thresholds + baselines + model    |  when   |  GET  /health             |
+|        |                           |  link   | SQLite database           |
+| Local store (browser storage)      |  exists | Surgeon dashboard page    |
+| Service worker (cached app files)  |         +---------------------------+
++------------------------------------+
+         ^
+         | model.json (coefficients, scaling, version)
++------------------------------------+
+| TRAINING (Python notebook)         |
+| pandas, scikit-learn, statsmodels  |
+| leave-one-astronaut-out validation |
++------------------------------------+
+3.2 Architectural principles
+1. Offline first. The crew application never requires the ground service.
+2. Logic outside the interface. The decision engine has no dependency on React, so it is
+testable and reusable.
+3. Configuration over code. Thresholds, explanations and actions live in data files with
+cited sources.
+4. Rules are the source of truth. A model may add information but does not override
+escalation rules unless it has been shown to be better on held-out astronauts.
+5. Fail soft. Storage, notification and network failures degrade features without breaking
+the core flow.
+6. Explain everything. Each alert states the value, the comparison and the reason.
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 5 of 23
+
+===== PAGE 6 =====
+
+4. Frontend Layer
+4.1 Technology choices
+4.2 Component structure
+Concern Choice Alternative Rationale
+Language TypeScript JavaScript Types catch errors in
+threshold and unit handling
+Framework React 18 Svelte, Vue One shared state drives
+many views; large ecosystem
+Build tool Vite Parcel Fast development and a
+simple production build
+State Zustand Context and
+reducers
+Minimal code, built-in
+persistence middleware
+Styling CSS variables, optional
+Tailwind
+CSS modules Tokens support dark mode
+and status colors
+Forms Controlled inputs,
+optionally React Hook
+Form with Zod
+Plain forms Validation of ranges
+Charts Hand-drawn SVG or
+Recharts
+Chart.js, D3 A line with a normal band
+needs little
+Animation CSS keyframes Framer Motion Beating heart and glow at
+low cost
+Tests Vitest Jest Native fit with Vite
+Component Responsibility
+StatusBanner Overall status, escalation message, environment
+note
+BodyMap Clickable SVG regions colored by status
+RegionPanel Function, current values, why it matters in space,
+measurement steps, actions
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 6 of 23
+
+===== PAGE 7 =====
+
+4.3 The body map
+The body map is an inline SVG. Each region is an element with a data identifier, a keyboard
+handler, an accessible name and a status class. A single status value per region selects
+the fill through CSS variables, so the map, chart points and banner always agree. The heart
+animation duration is derived from the measured heart rate, and the animation is disabled
+when the user requests reduced motion.
+4.4 Accessibility and usability
+Status is shown by color, icon and word together.
+Controls are large and reachable by keyboard; focus is visible.
+Light and dark themes with sufficient contrast.
+Plain-language explanation for every indicator in three layers: what it is, how to
+measure it, why it matters in space.
+Few alerts, so that warnings keep their meaning.
+Component Responsibility
+TrendChart Time series with normal band and trend sentence
+CheckInForm Data entry with validation
+Progress Streak, points, badges
+ReportCard Report text, copy, simulated send with delay notice
+Region Indicators Hazards most relevant
+Brain Sleep, mood Isolation, closed environment
+Heart Heart rate, blood pressure Altered gravity, radiation
+Immune system Temperature Radiation, closed environment
+Metabolism Fasting glucose Nutrition, stress
+Bones and muscles Exercise minutes Altered gravity
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 7 of 23
+
+===== PAGE 8 =====
+
+5. Decision Engine
+5.1 Responsibilities
+The engine takes the list of check-ins and returns, for each indicator and each body
+region, a status, any flags, and an escalation decision. It is written as pure functions in one
+module with no interface code.
+5.2 Components
+The baseline score for indicator k at time t is
+z_{k,t} = \frac{x_{k,t} - \mu_{k}}{\sigma_{k}}
+where the mean and standard deviation come from the person's own previous 14 records,
+computed only when at least eight records exist. A value with an absolute score above 2 is
+labeled unusual for this person. A single unusual value is informational and does not by
+itself trigger escalation, which reduces false alarms.
+5.3 Configuration with provenance
+Every threshold, explanation and action is stored with the source it came from and a
+review status. Illustrative Earth reference ranges are used in the prototype and must be
+replaced with mission-specific limits approved by qualified clinicians before any real use.
+Function Purpose
+Threshold classification Value against normal, watch and act ranges
+Personal baseline score Standardized difference from the person's
+previous 14 records
+Persistence count Consecutive records outside the normal range
+Combination rules For example, raised heart rate with poor sleep and
+low mood raises a stress flag
+Escalation Recommend contacting the flight surgeon on a red
+value, three or more days outside normal, or a
+combination flag
+Reporting Plain-text summary for ground staff
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 8 of 23
+
+===== PAGE 9 =====
+
+6. Data Layer
+6.1 Client-side storage
+All reads and writes are wrapped in error handling, and the application starts from
+synthetic demo data when nothing is stored.
+Indicator Normal
+(illustrative)
+Watch Act
+Heart rate (bpm) 60 to 100 50 to 59 or 101 to 110 Below 50 or above 110
+Systolic pressure
+(mmHg)
+90 to 129 85 to 89 or 130 to
+139
+Outside those ranges
+Fasting glucose
+(mg/dL)
+70 to 99 60 to 69 or 100 to
+125
+Outside those ranges
+Temperature
+(degrees C)
+36.1 to 37.2 35.5 to 36.0 or 37.3
+to 37.9
+Below 35.5 or 38.0 and
+above
+Sleep (hours) 7 or more 5.5 to under 7 Under 5.5
+Mood (1 to 10) 6 or more 4 to 5 3 or less
+Exercise (minutes) 60 or more 30 to 59 Under 30
+Option Use Note
+localStorage through the state
+library's persistence
+Prototype and
+demo
+Small size limit; synchronous; may
+be empty or blocked
+IndexedDB through Dexie Longer
+histories
+Asynchronous; larger quota
+File export (JSON or CSV) Backup and
+transfer
+Protects against cleared browser
+data
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 9 of 23
+
+===== PAGE 10 =====
+
+6.2 Record schema
+6.3 Ground-side schema
+6.4 Synthetic data
+A deterministic generator produces a healthy month followed by a decline in sleep and
+mood, so charts and alerts can be demonstrated reliably. Synthetic data must be labeled
+wherever it appears.
+Field Type Unit or meaning
+day integer Mission day
+hr number Resting heart rate, beats per minute
+sys, dia number Blood pressure, mmHg
+glu number Fasting glucose, mg/dL
+temp number Body temperature, degrees C
+sleep number Hours slept
+mood integer Self-rated 1 to 10
+ex number Exercise minutes
+Table Columns
+crew id, display name, environment
+reports id, crew id, mission day, payload, received time,
+status
+thresholds_version id, source, approved by, effective date
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 10 of 23
+
+===== PAGE 11 =====
+
+7. Backend Layer (Optional Ground Side)
+7.1 Purpose
+The backend does not make the crew application work. It supports a flight surgeon's view,
+accepts summaries when a link exists, and lets the team demonstrate communication
+delay.
+7.2 Technology choices
+7.3 Interface
+Concern Choice Rationale
+Language and
+framework
+Python with FastAPI Same language as the ML work;
+automatic interactive API
+documentation
+Validation Pydantic Rejects impossible values at the
+boundary
+Database SQLite No setup; sufficient for a
+demonstration; PostgreSQL only if
+concurrency demands it
+Live updates WebSockets, only for a
+live demo
+Polling is simpler otherwise
+Hosting Render or Railway Free tiers with HTTPS
+Method and path Purpose Notes
+POST /reports Store a report summary Validates ranges; returns an identifier
+GET /crew/{id}/trend Return recent history Used by the surgeon dashboard
+GET /health Service status For monitoring and demos
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 11 of 23
+
+===== PAGE 12 =====
+
+7.4 Communication delay model
+The crew application queues reports locally and shows the expected delay for the
+selected environment. In the demonstration, the ground service delays acknowledgement
+by a configurable interval. The interface states that a reply cannot arrive in less than twice
+the one-way delay and that red results require action under on-board protocols while
+waiting.
+8. Machine Learning Layer
+8.1 Data considerations
+NASA's Spaceflight Standard Measures database was described in 2025 as covering 52
+crewmembers between December 2018 and August 2025, across domains including
+cardiovascular function, sleep, psychology, bone and biochemistry. The exact resources
+provided for the challenge were not available when this paper was prepared and must be
+inspected on release. Small samples with many variables favor simple, regularized and
+personalized models.
+8.2 Methods by task
+Environment One-way delay
+Station in low orbit Near real time
+Moon base About 1.3 seconds
+Deep-space transit or Mars About 3 to 22 minutes
+Task Method Output to the application
+Is a value unusual for
+this person
+Personal baseline and robust
+standardized score
+Flag and explanation
+Gradual decline Change-point detection or
+moving averages
+Trend sentence and warning
+Combined risk Regularized logistic regression or
+shallow gradient boosting
+Score with per-feature
+contributions
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 12 of 23
+
+===== PAGE 13 =====
+
+8.3 Validation protocol
+1. Split by astronaut. Use leave-one-astronaut-out validation so that no person appears
+in both training and testing data.
+2. Compare against the plain threshold rules. A model must improve on them to replace
+them.
+3. Report uncertainty, such as spread across folds or bootstrap intervals.
+4. Check for leakage, including variables that define the outcome.
+5. Document missing data handling.
+6. State sample size and limits in the interface and in the presentation.
+8.4 Integration
+The model file is versioned, and the interface shows which version produced a score.
+Task Method Output to the application
+Repeated measures Mixed-effects or hierarchical
+model
+Population effect with person-
+level deviation
+Short forecast Exponential smoothing Three to five day outlook
+Method Fit
+Export coefficients, scaling and a version
+number to JSON, evaluated in TypeScript
+Best for linear and rule-like models; fully
+offline
+ONNX with a browser runtime Tree ensembles or small networks
+Server inference Weakest for the offline requirement; avoid
+for core use
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 13 of 23
+
+===== PAGE 14 =====
+
+9. Offline-First Design
+9.1 Mechanism
+The service worker is active only in the production build, so offline behavior must be
+tested with the production preview and not the development server.
+9.2 Test procedure
+1. Build and serve the production build.
+2. Load it once with a network and confirm the service worker is activated.
+3. Disable the network and reload; the application must load fully.
+4. Log a check-in, complete an action, reload, and confirm persistence.
+5. Install the application and open it with the network off.
+6. Repeat on every device that will be used for the demonstration.
+9.3 Known limits
+Need Implementation
+App files available offline Service worker generated by the Vite PWA plugin,
+caching HTML, scripts, styles and icons
+Installable Web app manifest with name, colors and icon
+Data available offline Browser storage with safe wrappers
+No hidden dependency No external fonts, scripts, images or API calls in the
+core application
+Situation Effect Mitigation
+Opening the built index file
+by double-click
+Module scripts and service
+workers generally do not work
+from file addresses
+Serve the folder over a
+local server
+First visit without a network Nothing cached Visit once online, or
+serve locally
+Plain http from another
+machine
+Service workers require HTTPS
+apart from localhost
+Deploy over HTTPS
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 14 of 23
+
+===== PAGE 15 =====
+
+A single self-contained HTML version of the interface serves as a fallback that opens from
+a file with no build step.
+10. Security, Privacy, Safety and Ethics
+10.1 Security
+Serve over HTTPS; keep dependencies minimal and versions pinned.
+Validate all inputs on the client and again on the server.
+No secrets in client code; no required third-party keys.
+If a ground service exists, authenticate users and restrict each crew member's data.
+10.2 Privacy
+Health data is kept on the device by default. A ground transfer sends only the fields
+needed for the report. No real personal health data is placed in a public repository; the
+prototype uses synthetic data and properly sourced public data.
+10.3 Safety and honesty
+The tool is decision support and says so in the interface.
+Escalation is conservative: when uncertain, advise contacting the flight surgeon.
+Language avoids diagnosis; it says what was observed and what to consider.
+Gamification never penalizes honest reporting of illness, because crews may
+otherwise be tempted to hide symptoms.
+Mental health content is gentle, avoids labels and points to support for persistent low
+mood.
+Situation Effect Mitigation
+Cleared site data or private
+browsing
+Stored data lost File export; fixed
+address
+Some mobile browsers Stored website data may be
+removed after long inactivity
+Install to the home
+screen; export
+Application update Old version shown until online
+and reloaded
+Close all tabs and
+reload
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 15 of 23
+
+===== PAGE 16 =====
+
+10.4 Bias and fairness
+Reference ranges differ by person and change in spaceflight. Personal baselines reduce
+but do not remove this problem. Any model must be examined for performance
+differences across the individuals available, with the small sample size stated plainly.
+11. Testing and Quality Assurance
+The decision engine receives the most tests because a wrong boundary silently produces
+wrong advice.
+Area Method Focus
+Decision
+engine
+Unit tests with Vitest Boundary values, persistence,
+combination flags, escalation
+Interface flow Scripted end-to-end test or
+manual script
+Check-in, status change, explanation,
+report
+Accessibility Automated audit and keyboard
+pass
+Contrast, labels, focus
+Offline Manual procedure in Section
+9.2
+Load, persist, reload with no network
+Backend API tests Validation, error responses
+Data pipeline Notebook that reruns from raw
+files
+Reproducibility
+Code quality Linting and formatting Consistency
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 16 of 23
+
+===== PAGE 17 =====
+
+12. Development Operations and Deployment
+12.1 Repository layout
+/src
+  /components     interface components
+  content.ts      thresholds, regions, environments (with sources)
+  engine.ts       decision logic (no interface code)
+  store.ts        state and safe persistence
+/backend          FastAPI service and SQLite schema
+/notebooks        exploration, training, validation
+/data             raw (read-only) and processed
+/docs             data dictionary, methods, references
+12.2 Tooling
+12.3 Deployment steps
+1. Run type check and tests, then build.
+2. Deploy the static build; confirm the public link over HTTPS.
+3. Use a relative base path if hosted in a sub-folder.
+4. Test installation and offline reload on each demonstration device.
+5. Keep a local copy of the build and a recorded demonstration as backups.
+Purpose Tool
+Version control Git and GitHub, small branches, main always
+deployable
+Design Figma for layout and the body figure
+Diagrams Excalidraw or similar
+Frontend hosting Netlify, Vercel or GitHub Pages
+Backend hosting Render or Railway
+Continuous checks Lint, type check and tests on each push
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 17 of 23
+
+===== PAGE 18 =====
+
+13. Project Plan
+14. Evaluation Plan
+Because no real crew can test the tool, evaluation relies on simulations and proxies.
+Period Work
+Before the event Build the base app, ML skeleton with loader and
+validation loop, content drafts with sources
+November 13 Resources released: inspect format, size, access
+terms, indicators, time points
+First day First model, first integration, working user flow
+Second morning Polish, accessibility, offline test, feature freeze
+Final hours Backup video, submission text, rehearsal, link
+verification
+Role Responsibility
+Frontend and design Components, body map, accessibility
+Data and ML Cleaning, baselines, models, validation, export
+Science and content Thresholds, explanations, actions, sources
+Backend and operations API, database, deployment, offline testing
+Presentation Story, demonstration script, submission
+Question Method Success indicator
+Does it work offline Procedure in Section 9.2 on
+each device
+All steps pass
+Are rules correct Unit tests All boundary tests pass
+Does it detect
+decline
+Synthetic scenarios with
+known onset
+Flag raised within a few days of
+onset, no flag on stable data
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 18 of 23
+
+===== PAGE 19 =====
+
+Results should be reported with their limits, in particular that synthetic scenarios do not
+prove clinical validity.
+15. Risks and Limitations
+Question Method Success indicator
+Does the model help Leave-one-astronaut-out
+comparison with rules
+Improvement with stated
+uncertainty, otherwise rules
+remain primary
+Can a new user
+understand it
+Short usability test with
+classmates
+Task completion and
+comprehension without help
+Is it accessible Automated audit and
+keyboard test
+No critical failures
+Risk Likelihood Impact Mitigation
+Challenge data harder to use
+than expected
+Medium High Inspect on release; keep synthetic
+demonstration working
+Dataset access needs
+approval
+Medium High Check terms immediately; use
+cited public literature as fallback
+Overfitting on small samples High High Simple models; person-level
+validation
+Model does not beat rules High Medium Present rules as primary and
+model as comparison
+Feature creep High High Feature freeze and must-have list
+Offline failure at the
+demonstration
+Medium High Local copy, tested devices,
+backup video
+Medical overclaiming Medium High Careful wording, sourced
+thresholds, visible disclaimer
+Dependency version
+problems
+Medium Medium Install and build early; pin versions
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 19 of 23
+
+===== PAGE 20 =====
+
+Limitations of this paper. The companion project was written but not installed, built or
+run, and its unit tests have not been executed. Dependency versions are unverified.
+Thresholds are illustrative Earth reference values. The challenge resources were not
+available at the time of writing. Statements about browser behavior follow general
+platform rules and should be confirmed on the target devices.
+16. Technologies Deliberately Rejected
+Rejected Reason Used instead
+Deep neural networks on the
+provided data
+Too few people; overfitting;
+poor explainability
+Regularized and mixed-
+effects models
+Language model as the
+medical decision maker
+Unreliable, needs a
+network, hard to audit
+Rules engine; optional
+wording with offline fallback
+Required cloud services Violates offline premise Local-first design
+Random row splits for
+validation
+Leak person-level
+information
+Leave-one-astronaut-out
+Server-rendered frameworks,
+microservices, containers
+and orchestration
+Infrastructure effort with
+no visible benefit
+Static build and one small
+service
+Heavy global state libraries Boilerplate Zustand
+Default 3D body model Time cost and accessibility
+difficulty
+Polished SVG figure
+External CDNs in the core
+app
+Fail offline Bundled assets
+Color-only status Excludes color-blind users Color, icon and label
+Unsourced thresholds Destroys credibility Sourced configuration
+Facial emotion estimation as a
+measurement
+Error and bias risk Self-rated mood, optionally
+sleep and activity data
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 20 of 23
+
+===== PAGE 21 =====
+
+17. Conclusion
+The recommended full stack is deliberately modest: a React and TypeScript progressive
+web app with a transparent decision engine on the crew side, an optional FastAPI and
+SQLite service on the ground side, and a Python pipeline that trains small, well-validated
+models and exports them as JSON. Each choice follows from a constraint of long-duration
+spaceflight: distance requires offline operation, small crews and small datasets require
+simple and personalized methods, non-physician users require explanation, and medical
+risk requires honest framing. The design emphasizes what can be demonstrated and
+verified in a short event: a complete user flow, tested rules, a model compared fairly
+against those rules, and an offline test that anyone can repeat.
+Future work includes replacing illustrative thresholds with clinician-approved mission
+limits, adding encrypted export and sync, extending the model with the released
+challenge data, and evaluating the interface with analog-mission crews.
+Appendix A. Technology Summary
+Layer Technology
+Frontend language and framework TypeScript, React 18, Vite
+State and storage Zustand, browser storage, optional Dexie and
+IndexedDB
+Offline vite-plugin-pwa (service worker and manifest)
+Visualization Inline SVG body map, SVG or Recharts charts
+Decision logic Pure TypeScript functions with JSON configuration
+Tests Vitest
+Backend Python, FastAPI, Pydantic
+Database SQLite (PostgreSQL optional)
+ML Python, pandas, NumPy, scikit-learn, statsmodels,
+ruptures, SHAP
+Model delivery JSON coefficients, optional ONNX
+Hosting Netlify, Vercel or GitHub Pages; Render or Railway
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 21 of 23
+
+===== PAGE 22 =====
+
+Appendix B. Example Classification Function
+function classify(value, normal, watch) {
+  if (value >= normal[0] && value <= normal[1]) return 0;   // normal
+  if (value >= watch[0] && value <= watch[1]) return 1;     // watch
+  return 2;                                                 // act
+}
+Appendix C. Glossary
+References
+Verify details in the original sources before relying on them.
+1. Space Apps Challenge 2026: official site and the challenge Resources tab.
+Layer Technology
+Workflow GitHub, Figma, ESLint, Prettier
+Term Meaning
+PWA Progressive web app, installable and able to work
+offline
+Service worker Browser script that caches files and serves them
+without a network
+Baseline A person's own normal values
+Leave-one-astronaut-out Validation that tests on one person after training
+on the others
+Change-point detection Finding when a signal's behavior shifts
+Mixed-effects model Model that accounts for repeated measures on the
+same person
+Flight surgeon Ground physician supporting astronaut health
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 22 of 23
+
+===== PAGE 23 =====
+
+2. NASA Human Research Program and Human Research Roadmap: the five hazards and
+the associated risks.
+3. Hardy, J.G., Theriot, C.A., Oswald, T., Clement, G. (2025). Spaceflight Standard
+Measures is a multidisciplinary study that systematically monitors risks to astronaut
+health and performance. npj Microgravity. An author correction was published in
+2026.
+4. NASA Artemis II Spaceflight Standard Measures and the Artemis II data methodology
+challenge (hrpdatachallenge.org).
+5. NASA Life Sciences Data Archive, subject to its access terms.
+6. NASA-STD-3001: crew health and performance standards.
+7. Official documentation: React, Vite, TypeScript, Zustand, vite-plugin-pwa, FastAPI,
+Pydantic, SQLite, scikit-learn, statsmodels, ONNX.
+Reference ranges and model choices are design guidance, not medical advice. Real
+thresholds must be sourced and approved by qualified clinicians.
+Full-Stack Architecture for an Oﬄine-First Astronaut Health Monitoring System
+Page 23 of 23

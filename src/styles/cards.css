@@ -1,0 +1,900 @@
+/*
+ * Cards and the dashboard hierarchy: status headline, KPI cards, vital chips,
+ * status donut. Glass cards, 16px radius, 20px padding, no full-screen blur.
+ */
+
+/* ------------------------------------------------------------------- card */
+
+.card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  padding: var(--pad-card);
+  min-width: 0;
+  /* Backdrop blur only on cards, never on large areas. */
+  backdrop-filter: blur(8px);
+}
+
+/* Subtle top-edge highlight. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: linear-gradient(90deg, transparent, var(--card-highlight), transparent);
+  pointer-events: none;
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  min-height: 24px;
+}
+
+.card__title {
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.card__time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* Secondary card content is never in monospace paragraphs. */
+.card p {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- chips */
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--status, var(--card-border));
+  background: var(--status-soft, transparent);
+  color: var(--status-text, var(--text));
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-chip svg {
+  flex: none;
+}
+
+.status-chip--none {
+  border-style: dashed;
+  border-color: var(--nodata);
+  color: var(--nodata-text);
+  background: transparent;
+}
+
+/* NO DATA in grayscale must not read as a status colour. */
+.status-chip[data-status='none'] {
+  border-style: dashed;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--card-border);
+  background: var(--primary-soft);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.badge-synthetic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-chip);
+  border: 1px dashed var(--watch);
+  color: var(--watch-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- status headline */
+
+.stat-headline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 12px var(--sp-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  min-width: 0;
+  /* Accent bar on the left, coloured by status. */
+  border-left: 4px solid var(--status, var(--primary));
+  backdrop-filter: blur(8px);
+}
+
+.stat-headline__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--status-soft, var(--primary-soft));
+  color: var(--status-text, var(--primary));
+}
+
+.stat-headline__body {
+  /* Never collapse to zero: this is where the sentence lives. */
+  min-width: 200px;
+  flex: 1 1 auto;
+  /* Keeps the kicker and sentence clear of the icon ring. */
+  padding-left: 2px;
+}
+
+.stat-headline > .btn {
+  flex: none;
+  /* One line, but a narrower sentence-style label fits the bar. */
+  white-space: nowrap;
+  padding: 0 18px;
+}
+
+.stat-headline__kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--status-text, var(--primary));
+  margin-bottom: 3px;
+  line-height: 1.1;
+}
+
+.stat-headline__text {
+  font-family: var(--font-display);
+  /* 28px at 1440, smaller when the headline would wrap to three lines. */
+  font-size: clamp(1.0625rem, 1.4vw, var(--fs-headline));
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  margin: 0;
+  /* Never clipped: the sentence wraps to at most two short lines. */
+  overflow-wrap: break-word;
+}
+
+/* Greeting line above the headline. */
+.greeting {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.greeting__sub {
+  margin: 2px 0 0;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------- KPI cards */
+
+.kpi-row {
+  display: grid;
+  /* Four equal cards across the wide left column: ~175px each at 1440. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px var(--sp-3) 8px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.kpi:hover {
+  border-color: var(--status, var(--primary));
+}
+
+/* NO DATA: dashed outline, never green. */
+.kpi[data-status='none'] {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* The label row: icon and label, nothing else competes for it. */
+.kpi__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.kpi__chip .status-chip {
+  padding: 2px 7px;
+  font-size: 10px;
+  gap: 3px;
+}
+
+.kpi__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--status-soft, var(--primary-soft));
+  color: var(--status-text, var(--primary));
+}
+
+.kpi__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  /*
+   * Two clean lines maximum. `min-width: 0` lets the label shrink beside the
+   * chip, but the label must never break mid-word character by character.
+   */
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  line-height: 1.2;
+}
+
+/*
+ * HR and BP are short enough to fit every card at every breakpoint. The full
+ * names live in the accessible label and the drawer, so nothing is lost.
+ */
+.kpi__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+/* The value row never wraps: the value shrinks, the chip does not. */
+.kpi__valuerow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.kpi__valuerow > .kpi__value {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.kpi__chip {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.kpi__chip {
+  margin-left: auto;
+  flex: none;
+}
+
+/* The top row must never overlap: icon, shrinking label, fixed chip. */
+.kpi__top {
+  flex-wrap: nowrap;
+}
+
+.kpi__value {
+  font-family: var(--font-display);
+  /* Scales down on a narrow card so "135 mmHg" never overflows. */
+  font-size: clamp(1.5rem, 2.6vw, var(--fs-kpi));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  /* No clipping, no internal scroll: the font size already fits. */
+  overflow: visible;
+}
+
+.kpi__value--none {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  color: var(--nodata-text);
+}
+
+.kpi__unit {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-dim);
+  flex: none;
+}
+
+.kpi__sub {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  margin: 0;
+  line-height: 1.3;
+  /* One line: never let a long phrase grow the card. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpi__sub--status {
+  color: var(--status-text, var(--text-dim));
+  font-weight: 500;
+}
+
+/* 14-day mini bar strip. */
+.kpi__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.kpi__bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px 2px 1px 1px;
+  background: var(--status, var(--nodata));
+  opacity: 0.55;
+  transform-origin: bottom;
+}
+
+.kpi__bar[data-today='true'] {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--status);
+}
+
+.kpi__bar[data-empty='true'] {
+  background: var(--nodata);
+  opacity: 0.22;
+}
+
+.kpi__measure {
+  margin-top: auto;
+}
+
+/* --------------------------------------------------------- vital chip row */
+
+.vital-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* One compact row; it may scroll sideways on a narrow screen. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+  padding-bottom: 2px;
+}
+
+.vital-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.vital-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  min-height: 36px;
+  min-width: 0;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* A chip is one line and stays narrow. */
+.vital-chip__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 64px;
+  font-weight: 600;
+}
+
+.vital-chip .status-chip {
+  padding: 1px 6px;
+  font-size: 10px;
+  gap: 3px;
+}
+
+/* A NO DATA chip: muted, still clearly actionable. */
+.vital-chip--muted {
+  color: var(--nodata-text);
+  border-style: dashed;
+}
+
+.vital-chip--muted .vital-chip__measure {
+  color: var(--primary);
+}
+
+.vital-chip:hover {
+  border-color: var(--status, var(--primary));
+}
+
+.vital-chip[data-status='none'] {
+  border-style: dashed;
+  color: var(--nodata-text);
+}
+
+.vital-chip__name {
+  color: var(--text-dim);
+}
+
+.vital-chip__value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--status-text, var(--text));
+  white-space: nowrap;
+}
+
+.vital-chip__measure {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+/* ----------------------------------------------------------- status donut */
+
+/*
+ * The donut card is a fixed box that contains its ring. It shares a grid row
+ * with the KPI cards, so it must neither grow the row nor let the ring spill
+ * past its bottom edge (the fixed 104px ring overflowed a 129px card).
+ */
+.donut-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px var(--sp-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+/*
+ * The ring sizes from the space left under the title, not from a fixed pixel
+ * value. 76px leaves room for the 4px gap and keeps the whole ring inside the
+ * card at every breakpoint.
+ */
+.donut-card .donut__svg {
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+
+.donut-card .donut__center-number {
+  font-size: 24px;
+}
+
+.donut-card .donut__center-label {
+  font-size: 8px;
+}
+
+/*
+ * Ring and legend sit side by side so the donut card stays short. It shares a
+ * grid row with the KPI cards and must not make that row grow.
+ */
+.donut__figure {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.donut__svg {
+  flex: none;
+}
+
+.donut__track {
+  fill: none;
+  stroke: var(--nodata-soft);
+}
+
+.donut__segment {
+  fill: none;
+  stroke-linecap: butt;
+  transition: stroke-width var(--dur-fast) var(--ease);
+}
+
+.donut__segment[data-active='true'] {
+  stroke-width: 16;
+}
+
+.donut__center-number {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.donut__center-label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--text-dim);
+}
+
+.donut__legend {
+  display: grid;
+  /* Two columns, so four legend items take two short rows. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.donut__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 3px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+  min-height: 24px;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+}
+
+/* In the compact dashboard legend, show the word only, not the full chip. */
+.donut-card .donut__legend-item .status-chip {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 10px;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Legend row: icon, word, count. Nothing is clipped. */
+.donut__legend-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--status, var(--nodata));
+}
+
+.donut__legend-word {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* The count always shows in full. */
+.donut__legend-count {
+  flex: none;
+  min-width: 14px;
+  text-align: right;
+  font-weight: 700;
+}
+
+.donut__legend-item:hover {
+  background: var(--primary-soft);
+}
+
+.donut__legend-item[aria-pressed='true'] {
+  border-color: var(--status, var(--primary));
+  background: var(--status-soft, var(--primary-soft));
+}
+
+.donut__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--status, var(--nodata));
+}
+
+.donut__legend-count {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 1240px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .donut-card {
+    grid-column: 1 / -1;
+  }
+
+  .donut__figure {
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 767px) {
+  .kpi-row {
+    /* KPI cards become a horizontal swipe row. */
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--sp-2);
+    gap: var(--sp-3);
+  }
+
+  .kpi {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+
+  .stat-headline {
+    flex-wrap: wrap;
+  }
+
+  .stat-headline__text {
+    font-size: var(--fs-xl);
+  }
+}
+/* ------------------------------------------------------- body scanner card */
+
+/*
+ * The scanner card is a self-contained flex column. The card fills its grid
+ * cell; the stage takes the remaining height and never drives the card's size.
+ * The figure is absolutely positioned inside the stage, so the stage height is
+ * decided by the layout, not by the drawing.
+ */
+.scanner-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  padding: var(--sp-4);
+}
+
+.scanner-card > .card__head {
+  flex: none;
+}
+
+.scanner-card > .scanner__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Scan overlay bar sits under the figure. */
+.scanner-card > .row {
+  flex: none;
+}
+
+.scanner-card[data-scanning='true'] {
+  border-color: var(--primary);
+}
+
+
+.kpi__expansion {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.2;
+  opacity: 0.7;
+}
+/* ------------------------------------------------- scrollable card bodies */
+
+/*
+ * A card that fills its grid row and scrolls its body. The header stays
+ * visible and the content scrolls underneath, so the page never scrolls.
+ PR */
+.card--fill {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  /* Compact padding: the header and body must share a short card. */
+  padding: 8px 10px 6px;
+}
+
+.card--fill .card__head {
+  flex: none;
+  min-height: 0;
+  margin-bottom: 2px;
+}
+
+.card--fill .card__title {
+  font-size: 10px;
+}
+
+/* This is the scroll container. It must own the leftover height. */
+.card__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--card-border) transparent;
+  /* A little room so focus rings are not clipped. */
+  padding-right: 2px;
+}
+
+.card__scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.card__scroll::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 3px;
+}
+
+.card__scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.card__note {
+  margin: 8px 0 0;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------- data section */
+
+.data-section {
+  margin-top: var(--gap);
+  padding-top: var(--gap);
+  border-top: 1px solid var(--card-border);
+}
+
+.data-section__note {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+.data-section__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+
+.data-section__row--danger {
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--card-border);
+}
+
+.data-section__message {
+  margin: var(--sp-3) 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border-left: 3px solid var(--card-border);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.data-section__message--ok {
+  border-left-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.data-section__message--warn {
+  border-left-color: var(--watch);
+  background: var(--watch-soft);
+}
+
+.data-section__message--error {
+  border-left-color: var(--act);
+  background: var(--act-soft);
+}
+
+.data-section__danger {
+  border-color: var(--act);
+  color: var(--act-text);
+}
+
+.data-section__danger:hover {
+  background: var(--act-soft);
+  border-color: var(--act);
+}

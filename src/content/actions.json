@@ -1,0 +1,202 @@
+{
+  "version": "1.0.0",
+  "reviewStatus": "illustrative, needs clinician approval",
+  "note": "Preventive actions for early signals. Each action is something a crew member can do on board. Actions are suggestions to consider, not instructions, and never replace contacting the flight surgeon when escalation is advised.",
+  "actions": {
+    "breathing": {
+      "id": "breathing",
+      "title": "10-minute guided breathing",
+      "detail": "Sit comfortably, breathe in for 4 seconds, hold for 4, out for 6. Repeat for 10 minutes. The app has a guided session you can follow.",
+      "durationMin": 10,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "family-call": {
+      "id": "family-call",
+      "title": "Call family or a friend",
+      "detail": "Schedule a video or voice call. Even a short conversation helps with isolation.",
+      "durationMin": 15,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "cabin-lighting": {
+      "id": "cabin-lighting",
+      "title": "Warmer, dimmer cabin lighting before sleep",
+      "detail": "Lower the cabin lights and use the warmer setting for the last hour before sleep.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "sleep-schedule": {
+      "id": "sleep-schedule",
+      "title": "Keep a consistent sleep schedule",
+      "detail": "Go to bed and wake at the same time each day, including rest days. Aim for 7 or more hours.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "crew-time": {
+      "id": "crew-time",
+      "title": "Spend time with the crew",
+      "detail": "Share a meal or a short break with another crew member.",
+      "durationMin": 20,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "resistive-exercise": {
+      "id": "resistive-exercise",
+      "title": "Resistive exercise session",
+      "detail": "Do a resistive exercise session (for example the ARED device) to load bones and muscles.",
+      "durationMin": 30,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "calcium-vitd": {
+      "id": "calcium-vitd",
+      "title": "Check calcium and vitamin D intake",
+      "detail": "Review your supplement and food intake with the crew medical officer.",
+      "durationMin": 10,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "bone-imaging": {
+      "id": "bone-imaging",
+      "title": "Schedule bone imaging",
+      "detail": "Ask the crew medical officer to schedule an ultrasound bone assessment with remote guidance.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "rest-hydrate": {
+      "id": "rest-hydrate",
+      "title": "Rest and hydrate",
+      "detail": "Sit quietly for 10 minutes and drink water before repeating the measurement.",
+      "durationMin": 10,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "less-salt": {
+      "id": "less-salt",
+      "title": "Reduce salt for the rest of the day",
+      "detail": "Choose lower-salt options at the next meals.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "repeat-measurement": {
+      "id": "repeat-measurement",
+      "title": "Repeat the measurement",
+      "detail": "Measure again after 10 minutes of rest, in the same position, and record both values.",
+      "durationMin": 15,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "report-if-persistent": {
+      "id": "report-if-persistent",
+      "title": "Report if it persists",
+      "detail": "If the value is still outside the usual range tomorrow, send a report to the flight surgeon.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "rest-fluids": {
+      "id": "rest-fluids",
+      "title": "Rest and drink fluids",
+      "detail": "Rest and keep drinking water. Avoid strenuous exercise while you feel unwell.",
+      "durationMin": 10,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "isolate": {
+      "id": "isolate",
+      "title": "Limit close contact if needed",
+      "detail": "If you have a fever with other symptoms, keep some distance from the crew and tell the crew medical officer.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "repeat-temperature": {
+      "id": "repeat-temperature",
+      "title": "Repeat the temperature",
+      "detail": "Measure again in 2 hours and record the value.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "eat-drink": {
+      "id": "eat-drink",
+      "title": "Eat and drink something now",
+      "detail": "Have a meal or a snack and a glass of water, even if your appetite is low.",
+      "durationMin": 20,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "inform-cmo": {
+      "id": "inform-cmo",
+      "title": "Tell the crew medical officer",
+      "detail": "Let the crew medical officer know about the low intake so it can be tracked.",
+      "durationMin": 5,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    },
+    "contact-flight-surgeon": {
+      "id": "contact-flight-surgeon",
+      "title": "Contact the flight surgeon",
+      "detail": "Send the prepared report. Act on the on-board protocol while you wait for a reply, because a reply cannot arrive in less than twice the one-way delay.",
+      "durationMin": 10,
+      "completable": true,
+      "source": "src-illustrative-earth"
+    }
+  },
+  "rules": [
+    {
+      "id": "low-mood-poor-sleep",
+      "when": "Low mood and poor sleep",
+      "indicators": ["mood", "sleep"],
+      "actions": ["breathing", "family-call", "cabin-lighting", "sleep-schedule", "crew-time"],
+      "source": "src-illustrative-earth"
+    },
+    {
+      "id": "little-exercise",
+      "when": "Little exercise",
+      "indicators": ["ex"],
+      "actions": ["resistive-exercise", "calcium-vitd", "bone-imaging"],
+      "source": "src-illustrative-earth"
+    },
+    {
+      "id": "rising-bp",
+      "when": "Rising blood pressure",
+      "indicators": ["sys", "dia"],
+      "actions": ["rest-hydrate", "less-salt", "repeat-measurement", "report-if-persistent"],
+      "source": "src-illustrative-earth"
+    },
+    {
+      "id": "low-grade-fever",
+      "when": "Low-grade fever",
+      "indicators": ["temp"],
+      "actions": ["rest-fluids", "isolate", "repeat-temperature", "report-if-persistent"],
+      "source": "src-illustrative-earth"
+    },
+    {
+      "id": "low-intake",
+      "when": "Low calorie or water intake",
+      "indicators": ["kcal", "water"],
+      "actions": ["eat-drink", "inform-cmo"],
+      "source": "src-illustrative-earth"
+    },
+    {
+      "id": "high-heart-rate",
+      "when": "Raised resting heart rate",
+      "indicators": ["hr"],
+      "actions": ["rest-hydrate", "repeat-measurement", "report-if-persistent"],
+      "source": "src-illustrative-earth"
+    },
+    {
+      "id": "low-oxygen",
+      "when": "Low blood oxygen",
+      "indicators": ["spo2"],
+      "actions": ["rest-hydrate", "repeat-measurement", "contact-flight-surgeon"],
+      "source": "src-illustrative-earth"
+    }
+  ]
+}
