@@ -552,3 +552,189 @@
     display: none;
   }
 }
+/* ------------------------------------------------------------ body page */
+
+/*
+ * The Body page: a header, one large stage, then the region detail. The page
+ * may scroll (unlike the dashboard), because the stage is deliberately tall.
+ */
+/*
+ * The Body page is a DOCUMENT: it scrolls. Without min-height:auto a flex
+ * column clips its children to the viewport height, and the next sibling
+ * (the region detail) was painted on top of the scanner instead of below it.
+ */
+.body-view {
+  min-height: auto;
+  flex: none;
+  overflow: visible;
+}
+
+.body-view__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.body-view__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* The stage: at least 560px tall, so the figure is the hero of the page. */
+.body-view__stage-card {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding: var(--sp-4);
+}
+
+/* The region detail under the stage must never be squeezed or overlapped. */
+.body-view > .hud-panel,
+.body-view > .card {
+  flex: none;
+}
+
+/*
+ * The stage on the Body page.
+ *
+ * The figure is a tall 440:1296 strip. Sized to a 560px-tall stage it would be
+ * only ~190px wide, so the stage is given a large height (700px) and the card
+ * grows with it; the figure then fills the height and stays the hero.
+ */
+.body-view__stage-card > .scanner__stage {
+  flex: 1 1 auto;
+  min-height: 700px;
+  height: 700px;
+}
+
+/* The figure is capped by height; the stage may be narrower than it looks.
+   On wide screens the figure stays a slender strip, which is the image's own
+   shape, so the two gutters keep their chips clear of the body. */
+.body-view__stage-card {
+  overflow: visible;
+}
+
+/* Chips move into a list below the figure on narrow screens. */
+.body-view__legend {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.body-view__legend li {
+  list-style: none;
+}
+
+@media (max-width: 899px) {
+  .body-view__legend {
+    display: flex;
+  }
+
+  .body-view__stage-card > .scanner__stage {
+    min-height: 520px;
+    height: 520px;
+    padding: 0 8px;
+  }
+
+  /* No room for two gutters: the labels become one line under the stage. */
+  .body-view .callout-anchor {
+    display: none;
+  }
+}
+
+/* --------------------------------------------- dashboard body preview */
+
+.body-preview-card {
+  /* The preview is a summary, so it stays compact on the dashboard. */
+  min-height: 0;
+}
+
+.body-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 0;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.body-preview__figure {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  flex: 0 1 auto;
+  /* An explicit ratio: an absolutely sized box plus aspect-ratio would need a
+     width, which the flex row supplies. */
+  min-width: 90px;
+}
+
+.body-preview__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  user-select: none;
+}
+
+.body-preview__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid var(--status);
+  background: color-mix(in srgb, var(--status) 40%, transparent);
+  box-shadow: 0 0 8px var(--status);
+}
+
+.body-preview__dot[data-status='none'] {
+  border-color: rgba(56, 214, 255, 0.5);
+  background: transparent;
+  box-shadow: none;
+}
+
+.body-preview__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.body-preview__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.body-preview__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+@media (max-width: 767px) {
+  .body-preview {
+    flex-direction: column;
+  }
+
+  .body-preview__figure {
+    height: 220px;
+  }
+}

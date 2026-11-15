@@ -43,6 +43,16 @@ export interface AppState extends PersistedState {
   storageError: string | null;
   /** Set after a scan completes, for the live region. */
   announcement: string;
+  /**
+   * Time of the last completed scan (hh:mm), shown as "SCAN COMPLETE hh:mm".
+   * UI-only and deliberately not persisted, so it cannot leak into exports.
+   */
+  lastScan: string | null;
+  /**
+   * One-shot request: open the Body page and play the scan straight away.
+   * Cleared as soon as the Body page consumes it.
+   */
+  autoScan: boolean;
 
   setCrewName: (name: string) => void;
   setEnvironment: (env: EnvironmentKey) => void;
@@ -52,6 +62,9 @@ export interface AppState extends PersistedState {
   setReducedMotion: (value: boolean) => void;
   setScanlines: (value: boolean) => void;
   setView: (view: View) => void;
+  /** Open the Body page and start the scan as soon as it mounts. */
+  goToBodyScan: () => void;
+  setLastScan: (at: string | null) => void;
   selectRegion: (region: RegionKey) => void;
   addCheckIn: (values: Partial<Record<MetricKey, number>>, note?: string) => void;
   toggleAction: (actionId: string) => void;
@@ -159,6 +172,8 @@ export const useAppStore = create<AppState>((set, get) => {
     storageBlocked: initial.blocked,
     storageError: initial.error,
     announcement: '',
+    lastScan: null,
+    autoScan: false,
 
     setCrewName: (crewName) => update({ crewName }),
     setEnvironment: (environment) => update({ environment }),
@@ -168,6 +183,11 @@ export const useAppStore = create<AppState>((set, get) => {
     setReducedMotion: (reducedMotion) => update({ reducedMotion }),
     setScanlines: (scanlines) => update({ scanlines }),
     setView: (view) => update({ view }),
+    goToBodyScan: () => {
+      set({ autoScan: true });
+      update({ view: 'body' });
+    },
+    setLastScan: (lastScan) => set({ lastScan }),
     selectRegion: (selectedRegion) => update({ selectedRegion }),
 
     addCheckIn: (values, note) => {

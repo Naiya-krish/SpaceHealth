@@ -9,16 +9,19 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
 }
 
 @keyframes blink {
+
   0%,
   49% {
     opacity: 1;
   }
+
   50%,
   100% {
     opacity: 0.25;
@@ -26,19 +29,24 @@
 }
 
 @keyframes beat {
+
   0%,
   100% {
     transform: scale(1);
   }
+
   14% {
     transform: scale(1.12);
   }
+
   28% {
     transform: scale(1);
   }
+
   42% {
     transform: scale(1.06);
   }
+
   56% {
     transform: scale(1);
   }
@@ -48,6 +56,7 @@
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
@@ -57,6 +66,7 @@
   from {
     transform: translateY(0);
   }
+
   to {
     transform: translateY(var(--scan-distance, 420px));
   }
@@ -66,6 +76,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -76,6 +87,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -87,9 +99,11 @@
   0% {
     box-shadow: 0 0 0 0 rgba(255, 77, 61, 0.55);
   }
+
   70% {
     box-shadow: 0 0 0 10px rgba(255, 77, 61, 0);
   }
+
   100% {
     box-shadow: 0 0 0 0 rgba(255, 77, 61, 0);
   }
@@ -113,6 +127,7 @@
 
 /* Reduced motion: system preference or the in-app toggle. */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -121,6 +136,13 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+
+  /*
+   * Restricted to named ambient effects on purpose. A blanket
+   * `* { animation: none !important }` here would also stop the scan, which is
+   * meaningful feedback rather than decoration, and the in-app Motion toggle
+   * (not the OS setting) is the source of truth for the scan.
+   */
   .radar__sweep,
   .ecg__line--scrolling,
   .heart-icon,

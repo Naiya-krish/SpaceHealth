@@ -11,11 +11,10 @@ import { useMemo, useState } from 'react';
 import type { MetricKey } from '../content/types';
 import type { DayEvaluation } from '../engine';
 import { chipKey, type ChipKey } from './statusMeta';
-import { BodyScanner } from './BodyScanner';
+import { BodyPreview } from './BodyPreview';
 import { GuidanceCard } from './GuidanceCard';
 import { guidanceActionIds } from './guidanceActions';
 import { KpiCard } from './KpiCard';
-import { ScanOverlay } from './ScanOverlay';
 import { StatusDonut } from './StatusDonut';
 import { StatusHeadline } from './StatusHeadline';
 import { buildHeadline } from './headline';
@@ -23,7 +22,6 @@ import { TrendChart } from './TrendChart';
 import { VitalChipRow } from './VitalChip';
 import { useAppStore, useCompletedActions } from '../store/store';
 import { ActionsList } from './ActionsList';
-import { useScanSequence } from './useScanSequence';
 
 /** The four primary KPI metrics, in display order. */
 const KPI_METRICS: MetricKey[] = ['hr', 'sys', 'sleep', 'mood'];
@@ -35,6 +33,8 @@ export interface DashboardViewProps {
   onOpenDrawer: (metric: MetricKey) => void;
   onMeasure: (metric: MetricKey) => void;
   onOpenReport: () => void;
+  /** Opens the Body page and starts the scan there. */
+  onOpenBodyScan: () => void;
 }
 
 export function DashboardView({
@@ -42,22 +42,13 @@ export function DashboardView({
   onOpenDrawer,
   onMeasure,
   onOpenReport,
+  onOpenBodyScan,
 }: DashboardViewProps) {
   const history = useAppStore((s) => s.history);
-  const reducedMotion = useAppStore((s) => s.reducedMotion);
-  const selectedRegion = useAppStore((s) => s.selectedRegion);
-  const selectRegion = useAppStore((s) => s.selectRegion);
-  const announce = useAppStore((s) => s.announce);
   const completed = useCompletedActions();
   const toggleAction = useAppStore((s) => s.toggleAction);
   const crewName = useAppStore((s) => s.crewName);
   const [filter, setFilter] = useState<ChipKey | null>(null);
-
-  const scan = useScanSequence(() => {
-    announce(
-      `Scan complete. Overall status: ${['Normal', 'Watch', 'Act'][evaluation.overall.status]}.`,
-    );
-  }, reducedMotion);
 
   const headline = useMemo(() => buildHeadline(evaluation), [evaluation]);
   const byMetric = useMemo(
@@ -78,12 +69,14 @@ export function DashboardView({
   const secondary = applyFilter(SECONDARY_METRICS);
   const drawing = true; // Bars draw in on mount and after a scan.
 
+  // The scan lives on the Body page now: the dashboard button navigates there
+  // and the scan plays once it has mounted.
   const onPrimary = () => {
     if (headline.action === 'report') {
       onOpenReport();
       return;
     }
-    scan.start();
+    onOpenBodyScan();
   };
 
   return (
@@ -96,11 +89,7 @@ export function DashboardView({
             {history.length > 0 ? 'Your last check-in is shown below.' : 'No check-in yet.'}
           </p>
         </div>
-        <StatusHeadline
-          headline={headline}
-          scanning={scan.phase === 'scanning'}
-          onPrimary={onPrimary}
-        />
+        <StatusHeadline headline={headline} scanning={false} onPrimary={onPrimary} />
       </div>
 
       <div className="dash__kpis">
@@ -141,26 +130,15 @@ export function DashboardView({
         <StatusDonut indicators={evaluation.indicators} filter={filter} onFilter={setFilter} />
       </div>
 
-      <section className="dash__scanner" aria-label="Body scanner">
-        <div className="card scanner-card" data-scanning={scan.phase === 'scanning'}>
+      {/* A still preview only: the animation lives on the Body page. */}
+      <section className="dash__scanner" aria-label="Body scanner preview">
+        <div className="card scanner-card body-preview-card">
           <div className="card__head">
             <h2 className="card__title">Body scanner</h2>
             <span className="spacer" />
-            {scan.phase === 'scanning' ? (
-              <span className="label">SCAN INITIALIZING</span>
-            ) : scan.phase === 'complete' ? (
-              <span className="mono-tag label">SCAN COMPLETE</span>
-            ) : null}
+            <span className="card__time">Still preview</span>
           </div>
-          <BodyScanner
-            regions={evaluation.regions}
-            selected={selectedRegion}
-            onSelect={selectRegion}
-            scanning={scan.phase === 'scanning'}
-            locked={scan.locked}
-            reducedMotion={reducedMotion}
-          />
-          <ScanOverlay phase={scan.phase} progress={scan.progress} onSkip={scan.skip} />
+          <BodyPreview regions={evaluation.regions} onOpen={onOpenBodyScan} />
         </div>
       </section>
 

@@ -10,7 +10,11 @@
       "gravityFraction": 0,
       "oneWayDelaySeconds": 600,
       "delayLabel": "3-22 min",
-      "emphasis": ["space-radiation", "altered-gravity", "isolation-confinement"],
+      "emphasis": [
+        "space-radiation",
+        "altered-gravity",
+        "isolation-confinement"
+      ],
       "note": "Microgravity transit. Radiation exposure, fluid shifts, bone and muscle loss and confinement are the main concerns.",
       "source": "src-illustrative-earth"
     },
@@ -22,7 +26,11 @@
       "gravityFraction": 0,
       "oneWayDelaySeconds": 0,
       "delayLabel": "near real time",
-      "emphasis": ["altered-gravity", "isolation-confinement", "hostile-environment"],
+      "emphasis": [
+        "altered-gravity",
+        "isolation-confinement",
+        "hostile-environment"
+      ],
       "note": "Low Earth orbit. Fluid shifts, the exercise routine and long-stay isolation are the main concerns.",
       "source": "src-illustrative-earth"
     },
@@ -34,7 +42,11 @@
       "gravityFraction": 0.166,
       "oneWayDelaySeconds": 1.3,
       "delayLabel": "~1.3 s",
-      "emphasis": ["hostile-environment", "space-radiation", "altered-gravity"],
+      "emphasis": [
+        "hostile-environment",
+        "space-radiation",
+        "altered-gravity"
+      ],
       "note": "Short surface trips. Dust, radiation exposure and suit fatigue are the main concerns.",
       "source": "src-illustrative-earth"
     },
@@ -46,7 +58,11 @@
       "gravityFraction": 0.166,
       "oneWayDelaySeconds": 1.3,
       "delayLabel": "~1.3 s",
-      "emphasis": ["hostile-environment", "altered-gravity", "space-radiation"],
+      "emphasis": [
+        "hostile-environment",
+        "altered-gravity",
+        "space-radiation"
+      ],
       "note": "About one sixth of Earth gravity. Dust irritation, partial-gravity bone loading and radiation are the main concerns.",
       "source": "src-illustrative-earth"
     },
@@ -58,7 +74,11 @@
       "gravityFraction": 0.375,
       "oneWayDelaySeconds": 600,
       "delayLabel": "3-22 min",
-      "emphasis": ["distance-from-earth", "isolation-confinement", "hostile-environment"],
+      "emphasis": [
+        "distance-from-earth",
+        "isolation-confinement",
+        "hostile-environment"
+      ],
       "note": "About three eighths of Earth gravity. Dust, long isolation, communication delay and reduced-gravity effects are the main concerns.",
       "source": "src-illustrative-earth"
     }

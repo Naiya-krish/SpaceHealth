@@ -152,50 +152,98 @@
     {
       "id": "low-mood-poor-sleep",
       "when": "Low mood and poor sleep",
-      "indicators": ["mood", "sleep"],
-      "actions": ["breathing", "family-call", "cabin-lighting", "sleep-schedule", "crew-time"],
+      "indicators": [
+        "mood",
+        "sleep"
+      ],
+      "actions": [
+        "breathing",
+        "family-call",
+        "cabin-lighting",
+        "sleep-schedule",
+        "crew-time"
+      ],
       "source": "src-illustrative-earth"
     },
     {
       "id": "little-exercise",
       "when": "Little exercise",
-      "indicators": ["ex"],
-      "actions": ["resistive-exercise", "calcium-vitd", "bone-imaging"],
+      "indicators": [
+        "ex"
+      ],
+      "actions": [
+        "resistive-exercise",
+        "calcium-vitd",
+        "bone-imaging"
+      ],
       "source": "src-illustrative-earth"
     },
     {
       "id": "rising-bp",
       "when": "Rising blood pressure",
-      "indicators": ["sys", "dia"],
-      "actions": ["rest-hydrate", "less-salt", "repeat-measurement", "report-if-persistent"],
+      "indicators": [
+        "sys",
+        "dia"
+      ],
+      "actions": [
+        "rest-hydrate",
+        "less-salt",
+        "repeat-measurement",
+        "report-if-persistent"
+      ],
       "source": "src-illustrative-earth"
     },
     {
       "id": "low-grade-fever",
       "when": "Low-grade fever",
-      "indicators": ["temp"],
-      "actions": ["rest-fluids", "isolate", "repeat-temperature", "report-if-persistent"],
+      "indicators": [
+        "temp"
+      ],
+      "actions": [
+        "rest-fluids",
+        "isolate",
+        "repeat-temperature",
+        "report-if-persistent"
+      ],
       "source": "src-illustrative-earth"
     },
     {
       "id": "low-intake",
       "when": "Low calorie or water intake",
-      "indicators": ["kcal", "water"],
-      "actions": ["eat-drink", "inform-cmo"],
+      "indicators": [
+        "kcal",
+        "water"
+      ],
+      "actions": [
+        "eat-drink",
+        "inform-cmo"
+      ],
       "source": "src-illustrative-earth"
     },
     {
       "id": "high-heart-rate",
       "when": "Raised resting heart rate",
-      "indicators": ["hr"],
-      "actions": ["rest-hydrate", "repeat-measurement", "report-if-persistent"],
+      "indicators": [
+        "hr"
+      ],
+      "actions": [
+        "rest-hydrate",
+        "repeat-measurement",
+        "report-if-persistent"
+      ],
       "source": "src-illustrative-earth"
     },
     {
       "id": "low-oxygen",
       "when": "Low blood oxygen",
-      "indicators": ["spo2"],
-      "actions": ["rest-hydrate", "repeat-measurement", "contact-flight-surgeon"],
+      "indicators": [
+        "spo2"
+      ],
+      "actions": [
+        "rest-hydrate",
+        "repeat-measurement",
+        "contact-flight-surgeon"
+      ],
       "source": "src-illustrative-earth"
     }
   ]

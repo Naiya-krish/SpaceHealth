@@ -116,7 +116,7 @@ export function Dashboard({ evaluation }: DashboardProps) {
                 locked={scan.locked}
                 reducedMotion={reducedMotion}
               />
-              <ScanOverlay phase={scan.phase} progress={scan.progress} onSkip={scan.skip} />
+              <ScanOverlay phase={scan.phase} onSkip={scan.skip} />
             </div>
           </HudPanel>
 

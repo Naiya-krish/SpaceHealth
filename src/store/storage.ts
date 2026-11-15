@@ -1,3 +1,4 @@
+
 /**
  * Safe storage wrapper. Every read and write is wrapped in try/catch, so a
  * blocked or full storage (private browsing, cleared data, quota) never crashes

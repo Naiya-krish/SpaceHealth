@@ -1,25 +1,33 @@
 /**
- * ScanOverlay: the beam and the status text drawn over the body figure.
+ * ScanOverlay: the beam, its trail and the scan status text.
+ *
+ * Rendered INSIDE the scanner stage (it used to sit after it, outside the
+ * stacking context the beam needs). The beam's position comes from `--beam-y`,
+ * which the scan loop in useScanSequence.ts writes on the stage, not from an
+ * inline style: the figure is centred and letterboxed inside the stage, so a
+ * percentage of the stage only lines up with the body if the whole overlay uses
+ * the same stage-relative coordinates.
+ *
  * The state machine lives in useScanSequence.ts.
  */
 import type { ScanPhase } from './useScanSequence';
 
 export interface ScanOverlayProps {
   phase: ScanPhase;
-  progress: number;
   onSkip: () => void;
 }
 
-export function ScanOverlay({ phase, progress, onSkip }: ScanOverlayProps) {
+export function ScanOverlay({ phase, onSkip }: ScanOverlayProps) {
   if (phase === 'idle') return null;
   return (
     <>
       {phase === 'scanning' ? (
-        <div className="scan-beam" style={{ top: `${8 + progress * 84}%` }} aria-hidden="true">
-          <div className="scan-beam__trail" style={{ bottom: 0 }} />
+        <div className="scan-beam" aria-hidden="true">
+          <div className="scan-beam__trail" />
+          <div className="scan-beam__core" />
         </div>
       ) : null}
-      <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
+      <div className="scan-status">
         <span className="label" aria-hidden="true">
           {phase === 'scanning' ? 'SCAN IN PROGRESS' : 'SCAN COMPLETE'}
         </span>

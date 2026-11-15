@@ -1,4 +1,4 @@
-# Contributing
+a# Contributing
 
 Thanks for helping. This is a hackathon project with a hard rule: **never claim
 something works unless a command or a run proves it.**

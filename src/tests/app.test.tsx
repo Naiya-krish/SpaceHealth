@@ -22,6 +22,8 @@ function resetStore() {
     storageBlocked: false,
     storageError: null,
     announcement: '',
+    lastScan: null,
+    autoScan: false,
   });
 }
 
@@ -53,7 +55,8 @@ describe('App shell (Orbital Scan v2)', () => {
     expect(screen.getAllByText(/synthetic demo data/i).length).toBeGreaterThan(0);
   });
 
-  it('shows the five body regions as focusable buttons with status in the name', () => {
+  it('shows the five body regions as focusable buttons with status in the name on /body', () => {
+    useAppStore.setState({ view: 'body' });
     render(<App />);
     const brain = screen.getByRole('button', { name: /^Brain, Act/i });
     const heart = screen.getByRole('button', { name: /^Heart, Watch/i });
@@ -65,11 +68,31 @@ describe('App shell (Orbital Scan v2)', () => {
   });
 
   it('reproduces the Sara day-94 scenario: heart Watch, brain Act', () => {
+    useAppStore.setState({ view: 'body' });
     render(<App />);
     expect(screen.getByRole('button', { name: /^Heart, Watch/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Brain, Act/i })).toBeInTheDocument();
     // The escalation message is visible in the region panel.
     expect(screen.getAllByText(/Contact the flight surgeon/i).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the scanner off the dashboard and offers a still preview instead', () => {
+    render(<App />);
+    // No animation stage on the dashboard: the scan lives on the Body page.
+    expect(document.querySelector('.dash__scanner .scanner__stage')).toBeNull();
+    const preview = document.querySelector('.body-preview__img');
+    expect(preview).not.toBeNull();
+    expect(preview?.getAttribute('src')).toMatch(/\/body\/hologram/);
+    expect(screen.getByRole('button', { name: /open body scanner/i })).toBeInTheDocument();
+  });
+
+  it('opens the Body page with the scan from the dashboard button', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /open body scanner/i }));
+    expect(document.querySelector('.body-view .scanner__stage')).not.toBeNull();
+    // The page owns the scan controls.
+    expect(screen.getByRole('button', { name: /^(start|replay) scan$/i })).toBeInTheDocument();
   });
 
   it('shows the exact day-94 values in the vitals', () => {

@@ -13,6 +13,7 @@ import { useAppStore, useLatestEvaluation } from './store/store';
 import { MissionBar } from './components/MissionBar';
 import { NavRail } from './components/NavRail';
 import { DashboardView } from './components/DashboardView';
+import { BodyView } from './components/BodyView';
 import { CheckInForm } from './components/CheckInForm';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ActionsList } from './components/ActionsList';
@@ -42,6 +43,7 @@ export function App() {
   const scanlines = useAppStore((s) => s.scanlines);
   const view = useAppStore((s) => s.view);
   const setView = useAppStore((s) => s.setView);
+  const goToBodyScan = useAppStore((s) => s.goToBodyScan);
   const addCheckIn = useAppStore((s) => s.addCheckIn);
   const announcement = useAppStore((s) => s.announcement);
   const completed = useAppStore((s) => s.completedActions);
@@ -49,6 +51,20 @@ export function App() {
   const history = useAppStore((s) => s.history);
   const evaluation = useLatestEvaluation();
   const [drawerMetric, setDrawerMetric] = useState<MetricKey | null>(null);
+
+  // /body is a real URL: a reload or a bookmark on the Body page lands there,
+  // and the back/forward buttons move between views. A plain static host with
+  // no rewrites still works, because the server only ever serves index.html.
+  useEffect(() => {
+    const fromPath = (): void => {
+      const path = window.location.pathname.replace(/\/+$/, '');
+      if (path === '/body' || path.endsWith('/body')) setView('body');
+    };
+    fromPath();
+    const onPop = () => fromPath();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [setView]);
 
   // Apply preferences to the document root.
   useEffect(() => {
@@ -97,7 +113,9 @@ export function App() {
          * the history is empty. Only the data views fall back to the prompt —
          * otherwise clearing the history made Import impossible to reach.
          */}
-        {view === 'settings' ? (
+        {view === 'body' && evaluation ? (
+          <BodyView evaluation={evaluation} onSelectMetric={openDrawer} />
+        ) : view === 'settings' ? (
           <SettingsPanel />
         ) : view === 'guide' ? (
           <Suspense fallback={<div className="view-loading">Loading guide…</div>}>
@@ -124,6 +142,7 @@ export function App() {
             onOpenDrawer={openDrawer}
             onMeasure={onMeasure}
             onOpenReport={() => setView('report')}
+            onOpenBodyScan={goToBodyScan}
           />
         ) : view === 'checkin' ? (
           <div className="view">
@@ -178,6 +197,7 @@ export function App() {
             onOpenDrawer={openDrawer}
             onMeasure={onMeasure}
             onOpenReport={() => setView('report')}
+            onOpenBodyScan={goToBodyScan}
           />
         )}
       </main>

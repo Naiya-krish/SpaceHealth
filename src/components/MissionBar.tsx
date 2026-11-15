@@ -63,7 +63,7 @@ export function MissionBar() {
         <span className="mission-bar__logo" aria-hidden="true">
           <HelmetIcon size={20} />
         </span>
-        <span className="mission-bar__name">Astronaut Health</span>
+        <span className="mission-bar__name">Astro Health</span>
       </div>
 
       <span className="mission-bar__sep" aria-hidden="true" />

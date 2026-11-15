@@ -1,6 +1,6 @@
 # Changes - Phase 2: Decision engine (pure functions) + unit tests
 
-Date: 2026-11-12
+Date: 2026-11-9
 Status: **gate passed** (results at the bottom)
 
 ---

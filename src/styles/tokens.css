@@ -20,6 +20,7 @@
   font-display: swap;
   src: url('/fonts/inter-latin-400-normal.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -27,6 +28,7 @@
   font-display: swap;
   src: url('/fonts/inter-latin-500-normal.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -34,6 +36,7 @@
   font-display: swap;
   src: url('/fonts/inter-latin-600-normal.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -41,6 +44,7 @@
   font-display: swap;
   src: url('/fonts/inter-latin-700-normal.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Grotesk';
   font-style: normal;
@@ -48,6 +52,7 @@
   font-display: swap;
   src: url('/fonts/space-grotesk-latin-500-normal.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Grotesk';
   font-style: normal;
@@ -55,6 +60,7 @@
   font-display: swap;
   src: url('/fonts/space-grotesk-latin-600-normal.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Grotesk';
   font-style: normal;
@@ -108,16 +114,25 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   --fs-scale: 1;
-  --fs-xs: calc(0.75rem * var(--fs-scale)); /* 12px labels */
-  --fs-sm: calc(0.8125rem * var(--fs-scale)); /* 13px small text */
-  --fs-base: calc(0.9375rem * var(--fs-scale)); /* 15px body, never smaller */
+  --fs-xs: calc(0.75rem * var(--fs-scale));
+  /* 12px labels */
+  --fs-sm: calc(0.8125rem * var(--fs-scale));
+  /* 13px small text */
+  --fs-base: calc(0.9375rem * var(--fs-scale));
+  /* 15px body, never smaller */
   --fs-md: var(--fs-base);
-  --fs-lg: calc(1.0625rem * var(--fs-scale)); /* 17px */
-  --fs-xl: calc(1.25rem * var(--fs-scale)); /* 20px */
-  --fs-headline: calc(1.75rem * var(--fs-scale)); /* 28px */
-  --fs-headline-lg: calc(2.25rem * var(--fs-scale)); /* 36px */
-  --fs-kpi: calc(2.75rem * var(--fs-scale)); /* 44px */
-  --fs-kpi-lg: calc(3.5rem * var(--fs-scale)); /* 56px */
+  --fs-lg: calc(1.0625rem * var(--fs-scale));
+  /* 17px */
+  --fs-xl: calc(1.25rem * var(--fs-scale));
+  /* 20px */
+  --fs-headline: calc(1.75rem * var(--fs-scale));
+  /* 28px */
+  --fs-headline-lg: calc(2.25rem * var(--fs-scale));
+  /* 36px */
+  --fs-kpi: calc(2.75rem * var(--fs-scale));
+  /* 44px */
+  --fs-kpi-lg: calc(3.5rem * var(--fs-scale));
+  /* 56px */
 
   /* Spacing: a 20px grid */
   --sp-1: 4px;
@@ -228,16 +243,19 @@
   --status-soft: var(--ok-soft);
   --status-text: var(--ok-text);
 }
+
 [data-status='1'] {
   --status: var(--watch);
   --status-soft: var(--watch-soft);
   --status-text: var(--watch-text);
 }
+
 [data-status='2'] {
   --status: var(--act);
   --status-soft: var(--act-soft);
   --status-text: var(--act-text);
 }
+
 [data-status='none'] {
   --status: var(--nodata);
   --status-soft: var(--nodata-soft);
