@@ -11,7 +11,7 @@ Collect health indicators in a two-minute daily check-in, see status on a body s
 > All data shown is synthetic. Thresholds are illustrative Earth references, have not been approved by clinicians and have not been tested with astronauts. See [DISCLAIMER.md](DISCLAIMER.md).
 > Built for the NASA Space Apps Challenge 2026. Not endorsed by or affiliated with NASA or CSA.
 
-![Dashboard](docs/images/screenshots/v2-dashboard-1440.png)
+![Dashboard](docs\images\screenshots\Dashboard-complete.png)
 
 ---
 
