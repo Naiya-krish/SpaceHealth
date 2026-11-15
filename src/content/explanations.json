@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "reviewStatus": "illustrative, needs clinician approval",
-  "note": "Plain-language content for a crew member with no medical training. Three layers per indicator: what it is, how to measure it, why it matters in space. Wording is decision support, never diagnosis.",
+  "note": "Plain-language content for a crew member with no medical training. Three layers per indicator: what it is, how to measure it, why it matters in space. Wording is decision support, never diagnosis. The optional nasaRisk field names the related NASA Human Research Program risk (https://www.nasa.gov/hrp/risks/). It names a related risk only; it does not mean NASA gave a threshold or a method.",
   "indicators": {
     "hr": {
       "what": "Heart rate is how many times your heart beats in one minute. It rises with activity, stress, fever and dehydration, and it can fall with rest and fitness.",
@@ -16,7 +16,8 @@
         "altered-gravity",
         "isolation-confinement",
         "hostile-environment"
-      ]
+      ],
+      "nasaRisk": "Cardiovascular Adaptations"
     },
     "sys": {
       "what": "Systolic blood pressure is the pressure in your arteries when your heart squeezes. It is the top number of a blood pressure reading.",
@@ -30,7 +31,8 @@
       "hazards": [
         "altered-gravity",
         "space-radiation"
-      ]
+      ],
+      "nasaRisk": "Cardiovascular Adaptations"
     },
     "dia": {
       "what": "Diastolic blood pressure is the pressure in your arteries between heartbeats. It is the bottom number of a blood pressure reading.",
@@ -42,7 +44,8 @@
       "whyInSpace": "The diastolic number helps interpret a blood pressure change. It is optional here because the systolic number is the primary signal.",
       "hazards": [
         "altered-gravity"
-      ]
+      ],
+      "nasaRisk": "Cardiovascular Adaptations"
     },
     "glu": {
       "what": "Fasting glucose is the amount of sugar in your blood after you have not eaten for about 8 hours. Your body uses sugar for energy.",
@@ -56,7 +59,8 @@
       "hazards": [
         "hostile-environment",
         "isolation-confinement"
-      ]
+      ],
+      "nasaRisk": "Inadequate Food and Nutrition"
     },
     "temp": {
       "what": "Body temperature is how warm your body is inside. A rise can be an early sign of infection; a fall can follow long exposure to cold or fatigue.",
@@ -70,7 +74,8 @@
       "hazards": [
         "hostile-environment",
         "space-radiation"
-      ]
+      ],
+      "nasaRisk": "Altered Immune System Responses"
     },
     "sleep": {
       "what": "Sleep is the number of hours you actually slept, not the hours you spent in bed.",
@@ -84,7 +89,8 @@
       "hazards": [
         "isolation-confinement",
         "hostile-environment"
-      ]
+      ],
+      "nasaRisk": "Inadequate Sleep and Irregular Schedules"
     },
     "mood": {
       "what": "Mood is your own rating of how you feel today, from 1 (very low) to 10 (very good). It is not a test and there is no wrong answer.",
@@ -98,7 +104,8 @@
       "hazards": [
         "isolation-confinement",
         "distance-from-earth"
-      ]
+      ],
+      "nasaRisk": "Behavioral Changes and Psychiatric Disorders"
     },
     "ex": {
       "what": "Exercise is the number of minutes of physical activity you did today, including resistive exercise.",
@@ -111,7 +118,8 @@
       "whyInSpace": "Without gravity loading, bone and muscle are lost quickly. Exercise is the main countermeasure, so the daily minutes are a direct protection signal.",
       "hazards": [
         "altered-gravity"
-      ]
+      ],
+      "nasaRisk": "Reduced Cardiorespiratory and Musculoskeletal Fitness"
     },
     "spo2": {
       "what": "Blood oxygen saturation (SpO2) is the percentage of your red blood cells that are carrying oxygen.",
@@ -125,7 +133,8 @@
       "hazards": [
         "hostile-environment",
         "altered-gravity"
-      ]
+      ],
+      "nasaRisk": "Hypoxia (NASA describes this mainly for spacewalks)"
     },
     "rr": {
       "what": "Respiratory rate is how many breaths you take in one minute.",
@@ -176,7 +185,8 @@
       "hazards": [
         "hostile-environment",
         "altered-gravity"
-      ]
+      ],
+      "nasaRisk": "Inadequate Food and Nutrition"
     },
     "vision": {
       "what": "The vision self-test is a short check of how clearly you can read a standard chart or grid.",
@@ -189,7 +199,8 @@
       "whyInSpace": "Fluid shifts can change the shape of the eye (SANS). Regular checks catch a change early, when it is easiest to act on.",
       "hazards": [
         "altered-gravity"
-      ]
+      ],
+      "nasaRisk": "Spaceflight Associated Neuro-ocular Syndrome (SANS)"
     },
     "cog": {
       "what": "The cognitive test is a short reaction and memory check that takes about two minutes.",
@@ -216,7 +227,8 @@
       "hazards": [
         "isolation-confinement",
         "distance-from-earth"
-      ]
+      ],
+      "nasaRisk": "Behavioral Changes and Psychiatric Disorders"
     }
   }
 }

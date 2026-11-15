@@ -845,6 +845,7 @@ details.why>div {
 
 .form-grid {
   display: grid;
+ 
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--gap);
 }
@@ -859,6 +860,7 @@ details.why>div {
 .field__label {
   font-size: var(--fs-xs);
   font-weight: 600;
+  min-height: 2.6em;
   color: var(--text-dim);
   display: flex;
   justify-content: space-between;

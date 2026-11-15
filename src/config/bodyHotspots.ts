@@ -65,7 +65,7 @@ export interface BodyHotspot {
  */
 export const BODY_HOTSPOTS: Record<RegionKey, BodyHotspot> = {
   // Brain: inside the skull, a little below the crown.
-  brain: { x: 46, y: 6, side: 'left', chipY: 6 },
+  brain: { x: 46, y: 6, side: 'right', chipY: 6 },
   // Heart: the heart organ, a little right of the sternum.
   heart: { x: 50, y: 27, side: 'right', chipY: 27 },
   // Immune: the left lung, viewer's LEFT of the midline (x 50).

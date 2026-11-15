@@ -6,7 +6,7 @@
       "id": "src-illustrative-earth",
       "title": "Common adult Earth reference ranges (illustrative)",
       "publisher": "Compiled for this project from the background papers in docs/paper/",
-      "url": "",
+      "url": "https://www.asc-csa.gc.ca/eng/news/articles/2026/2026-02-26-monitoring-radiation-astronaut-health.asp |",
       "reviewStatus": "illustrative, needs clinician approval",
       "note": "Population reference values used for demonstration only. Spaceflight shifts several normal values, so personal baselines are preferred."
     },
@@ -14,7 +14,7 @@
       "id": "src-project-scale",
       "title": "Project-defined scale (not a clinical instrument)",
       "publisher": "This project",
-      "url": "",
+      "url": "https://www.nasa.gov/reference/",
       "reviewStatus": "illustrative, needs clinician approval",
       "note": "Mood, exercise, intake, vision, cognitive and social-contact scales are defined by this project for demonstration. They are not validated clinical instruments."
     },
@@ -22,7 +22,7 @@
       "id": "src-nasa-hrp",
       "title": "NASA Human Research Program: the five hazards of human spaceflight",
       "publisher": "NASA",
-      "url": "https://www.nasa.gov/hrp/",
+      "url": "https://www.nasa.gov/hrp/hazards/",
       "reviewStatus": "reference",
       "note": "Used for the hazard list and the hazard-to-risk mapping."
     },
@@ -54,7 +54,7 @@
       "id": "src-standard-measures",
       "title": "Spaceflight Standard Measures: a multidisciplinary study monitoring risks to astronaut health and performance",
       "publisher": "Hardy et al., npj Microgravity, 2025 (author correction 2026)",
-      "url": "",
+      "url": "https://www.nasa.gov/hrp/risks/",
       "reviewStatus": "reference",
       "note": "Domains monitored and the small sample size argument."
     },

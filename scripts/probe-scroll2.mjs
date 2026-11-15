@@ -2,7 +2,7 @@
  * Checks that the guidance and actions cards scroll INSIDE their own bodies
  * while the page itself never scrolls.
  *   node <skill>/browser.mjs <url> --script scripts/probe-scroll2.mjs
- */
+*/
 export default async function run(page) {
   const out = [];
   for (const [w, h] of [

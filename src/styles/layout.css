@@ -390,10 +390,10 @@
 .dash__right-lower {
   display: grid;
   /* Guidance keeps the larger share, but actions always get a usable strip. */
-  grid-template-rows: minmax(0, 1fr) minmax(64px, 0.62fr);
+  grid-template-rows: minmax(160px, 1fr) minmax(120px, auto);
   gap: var(--sp-2);
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 /* Guidance is the primary card here: give its body every spare pixel. */

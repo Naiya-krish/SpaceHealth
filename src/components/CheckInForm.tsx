@@ -67,11 +67,10 @@ export function CheckInForm({ onSubmit, onCancel }: CheckInFormProps) {
   };
 
   return (
-    <HudPanel title="Daily check-in" headingLevel={2}>
+    <HudPanel title="Today's measurements" headingLevel={2}>
       <form onSubmit={submit} noValidate>
         <p className="hero__sub" style={{ marginTop: 0 }}>
-          Enter what you measured today. Leave a field blank if you did not measure it. Missing is
-          not treated as zero.
+          Enter the measured values here you take that now.
         </p>
         <div className="form-grid">
           {fields.map((metric) => {
@@ -120,9 +119,11 @@ export function CheckInForm({ onSubmit, onCancel }: CheckInFormProps) {
                 </div>
                 {isSlider ? (
                   <span className="field__hint">
-                    Current: {draft[metric] ?? t.normal[0]} {t.unit}
+                     {draft[metric] === undefined
+                        ? 'Not set. Move the slider to record a value.'
+                           : `Current: ${draft[metric]} ${t.unit}`}
                   </span>
-                ) : null}
+                      ) : null}
                 {error ? (
                   <span className="field__error" id={`${id}-error`} role="alert">
                     {error}
@@ -132,7 +133,7 @@ export function CheckInForm({ onSubmit, onCancel }: CheckInFormProps) {
             );
           })}
         </div>
-
+            <p className="field__hint">Ranges shown are illustrative Earth references.</p>
         <div className="field" style={{ marginTop: 16 }}>
           <label className="field__label" htmlFor="field-note">
             <span>Note (optional)</span>
